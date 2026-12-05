@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <title>PLANETFALL</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
 <style>
-  html,body{margin:0;height:100%;background:#000;color:#dfe6ff;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
-  body{display:flex;align-items:center;justify-content:center}
+  html,body{margin:0;height:100%;background:#000;color:#dfe6ff;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
   #wrap{position:relative;width:min(100vw,160vh);aspect-ratio:1280/800;max-height:100vh}
+  @supports(height:100dvh){body{height:100dvh}#wrap{width:min(100vw,160dvh);max-height:100dvh}}
   canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #rot{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;background:#05080f;color:#dfe9ff;text-align:center;padding:30px;font-size:20px;line-height:1.5}
   #rot b{font-size:30px;color:#ffd37a;display:block;margin-bottom:12px}
@@ -1223,6 +1225,15 @@ function cpos(e){const r=hudEl.getBoundingClientRect();return[(e.clientX-r.left)
 function hitBtn(x,y){let best=null,bd=1e9;for(const k in TB){const b=TB[k],d=Math.hypot(x-b.x,y-b.y);if(d<=b.r*1.3&&d<bd){bd=d;best=k}}return best}
 function syncTouch(){let L=false,R=false,U=false;for(const v of tps.values()){if(v==='left')L=true;if(v==='right')R=true;if(v==='up')U=true}
   if(L!==tk.L){tk.L=L;keys.ArrowLeft=L}if(R!==tk.R){tk.R=R;keys.ArrowRight=R}if(U!==tk.U){tk.U=U;keys.ArrowUp=U}}
+
+(function(){const w=document.getElementById('wrap');
+  function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W,H*1.6);w.style.width=k+'px';w.style.height=(k/1.6)+'px';document.body.style.height=H+'px';scrollTo(0,0)}
+  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
+  if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+  document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('gesturestart',e=>e.preventDefault());
+})();
+const IOSB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
 function goFS(){try{const el=document.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
 function isPortrait(){return touchActive&&innerHeight>innerWidth}
 function updRot(){document.getElementById('rot').style.display=isPortrait()?'flex':'none'}
@@ -1658,7 +1669,7 @@ function drawScreens(now){
     if(blink){g.font='bold 30px '+MONO;g.fillStyle='#6dffa8';g.shadowColor='#6dffa8';g.shadowBlur=14;g.fillText('◀ START',314,531);g.shadowBlur=0}
     // Tasten
     if(touchActive){g.textAlign='left';g.fillStyle='#9fb4cc';g.font='bold 15px '+MONO;g.fillText('TOUCH-STEUERUNG',46,592);g.fillStyle='#dfe9ff';
-      ['◀  ▶   links unten: Drehen','▲        rechts unten: Schub','⏸        oben rechts: Pause','Gerät quer halten, am Rechner läuft es am besten'].forEach((t,k)=>{g.font=(k<3?'16':'13')+'px '+MONO;g.fillStyle=k<3?'#dfe9ff':'#8fa3c4';g.fillText(t,46,624+k*30)})}else{
+      ['◀  ▶   links unten: Drehen','▲        rechts unten: Schub','⏸        oben rechts: Pause',(IOSB?'Vollbild: Teilen ▸ „Zum Home-Bildschirm“':'Gerät quer halten, am Rechner läuft es am besten')].forEach((t,k)=>{g.font=(k<3?'16':'13')+'px '+MONO;g.fillStyle=k<3?'#dfe9ff':'#8fa3c4';g.fillText(t,46,624+k*30)})}else{
     const rows=[['SCHUB',[['↑',keys.ArrowUp],['W',keys.w||keys.W]]],['DREHEN',[['←',keys.ArrowLeft],['→',keys.ArrowRight],['A',keys.a||keys.A],['D',keys.d||keys.D]]],['KAMERA',[['C',keys.c||keys.C]]],['PAUSE',[['ESC',keys.Escape]]]];
     rows.forEach((r,k)=>{const y=578+k*46;g.font='bold 14px '+MONO;g.fillStyle='#9fb4cc';g.textAlign='left';g.fillText(r[0],46,y+24);
       let x=150;r[1].forEach((c,m)=>{const w=c[0]==='ESC'?64:40;if(r[1].length===4&&m===2){g.font='13px '+MONO;g.fillStyle='#6f84a6';g.fillText('oder',x+2,y+24);x+=44}else if(r[1].length===2&&m===1){g.font='13px '+MONO;g.fillStyle='#6f84a6';g.fillText('oder',x+2,y+24);x+=44}
