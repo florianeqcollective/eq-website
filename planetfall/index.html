@@ -2151,5 +2151,37 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 </script>
+<script>
+// PLANETFALL Hi-Res: Render- und HUD-Auflösung folgen der echten Anzeigegröße (große und hochauflösende Bildschirme)
+(function(){
+'use strict';
+const MAXS=2.25;
+let S=1;
+function target(){
+  const r=document.getElementById('hud').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  return Math.max(1,Math.min(MAXS,r.width*dpr/W));
+}
+function sizeHud(){
+  S=target();
+  const c=document.getElementById('hud'),w=Math.round(W*S),h=Math.round(H*S);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+}
+const _applyQ=applyQ,_hud=hud;
+applyQ=function(){
+  const pr=S*qs;
+  const wb=qs>=.75?detailTex:null;if(terrMat.bumpMap!==wb){terrMat.bumpMap=wb;terrMat.needsUpdate=true}
+  renderer.setPixelRatio(pr);renderer.setSize(W,H,false);
+  if(composer){composer.setPixelRatio(pr);composer.setSize(W,H)}
+  TU.uQ.value=qs;
+};
+hud=function(now){g.setTransform(S,0,0,S,0,0);_hud(now)};
+let t=0;
+function refit(){clearTimeout(t);t=setTimeout(()=>{sizeHud();applyQ()},120)}
+addEventListener('resize',refit);
+if(window.visualViewport)visualViewport.addEventListener('resize',refit);
+sizeHud();applyQ();
+window.__hires=()=>({S,qs,hud:[document.getElementById('hud').width,document.getElementById('hud').height],gl:[document.getElementById('gl').width,document.getElementById('gl').height]});
+})();
+</script>
 </body>
 </html>
