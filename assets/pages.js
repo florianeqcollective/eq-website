@@ -1202,5 +1202,19 @@ WP('discovery-call',function(d){
  p.insertAdjacentHTML('beforeend',' <a href="aqal-modell.html">Mehr zum Modell</a>');
 });
 /* AQAL_LINKS_END */
+/* NACHFOLGE_TEXT_START */
+WP('anlass-nachfolge',function(d){
+ var h=[].filter.call(d.querySelectorAll('h2'),function(x){return x.textContent==='Diese Lösungen passen dazu'})[0];
+ var s=h&&h.closest('section');
+ if(!s){miss('nachfolge text');return}
+ var w=document.createElement('div');
+ w.innerHTML=
+ sec({h:'Woran ihr erkennt, dass es am Chef hängt',i:'Oft fällt es erst auf, wenn jemand ausfällt. Im Alltag zeigt es sich viel früher.',b:cards([{t:'Alle Wege führen zu einer Person',p:'Fragen, Freigaben und Entscheidungen landen am Ende bei der Geschäftsführung, auch wenn das Team sie längst selbst klären könnte.'},{t:'Wissen hat nur eine Adresse',p:'Kundenbeziehungen, Preise und Abläufe stecken in einem Kopf. Aufgeschrieben ist wenig, und wer fragt, bekommt die Antwort mündlich.'},{t:'Urlaub bedeutet Risiko',p:'Wenn die Chefin eine Woche fehlt, bleibt vieles liegen oder wird auf später geschoben.'}],'g3')})+
+ sec({c:'alt',h:'Warum das keine Frage des Fleißes ist',b:'<div class="two top"><div><p class="intro">Viele Betriebe sind groß geworden, weil eine Person alles im Blick hatte und schnell entschieden hat.</p></div><div><p>Mit der Größe kippt diese Stärke. Das Team hat sich über Jahre darauf eingestellt, zu fragen statt zu entscheiden, und die Geschäftsführung hat sich daran gewöhnt, zu antworten. Beides lässt sich ändern. Mit einer Anweisung gelingt das nicht, es braucht neue Absprachen, die alle verstehen und tragen.</p></div></div>'})+
+ sec({h:'Was wir mit euch tun',i:'Wir arbeiten mit der Geschäftsführung und den Menschen zusammen, die künftig mehr Verantwortung tragen.',b:cards([{t:'Rollen klären',p:'Wir schauen gemeinsam, welche Aufgaben und Entscheidungen bei wem liegen und was bisher bei der Geschäftsführung hängengeblieben ist. Daraus entstehen Rollen mit klaren Befugnissen.'},{t:'Entscheidungen verlagern',p:'Das Team übt, Entscheidungen selbst zu treffen und dabei Rat einzuholen, ohne dass alles an einer Person hängt. Die Geschäftsführung übt, loszulassen und trotzdem informiert zu bleiben.'},{t:'Wissen zugänglich machen',p:'Wir legen mit euch fest, was aufgeschrieben wird, wo es liegt und wer es pflegt. Es geht um das, was im Alltag gebraucht wird, nicht um ein Handbuch für alles.'}],'g3')})+
+ sec({c:'alt',h:'Häufige Fragen',b:faq([['Geht es um die Übergabe an die nächste Generation?','Auch. Wir unterstützen bei der organisatorischen Seite, also bei Rollen, Entscheidungen und Wissen. Rechtliche, steuerliche und finanzielle Fragen der Nachfolge gehören zu Fachleuten wie Rechtsberatung und Steuerberatung.'],['Müssen alle im Team von Anfang an dabei sein?','Das klären wir im Discovery Call. Verantwortung verschiebt sich nur, wenn die Geschäftsführung und die Menschen, die sie übernehmen, gemeinsam daran arbeiten.'],['Wie lange dauert das?','Das hängt von Größe und Ausgangslage ab. Im Discovery Call bekommt ihr eine erste Einordnung und danach einen konkreten Vorschlag.'],['Arbeitet ihr bei uns vor Ort?','Gern. In der Region Rosenheim kommen wir zu euch oder arbeiten in unserem Trainingsraum in Rosenheim, sonst treffen wir uns online.']])});
+ while(w.firstChild)s.parentNode.insertBefore(w.firstChild,s);
+});
+/* NACHFOLGE_TEXT_END */
 window.PAGES=P;
 })();
