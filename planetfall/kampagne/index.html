@@ -2161,56 +2161,68 @@ requestAnimationFrame(loop);
 // ---------- Missionen ----------
 // level = Fahrzeug*8 + Welt + 1 (Welten: Mond 0, Mars 1, Europa 2, Merkur 3, Titan 4, Ceres 5, Io 6, Pluto 7;
 // Fahrzeuge: Luna 0, Nova 1, LEM 2, Blue Moon 3, Falcon 4, Starship 5)
-const APPROACH=(dist,vx,above)=>(pad,cx)=>{
-  const dir=cx-dist>=300?1:-1;camp.dir=dir;
-  ship.x=cx-dir*dist;ship.vx=dir*vx;ship.vy=0;ship.a=0;ship.w=0;ship.y=pad.y-above-V.fh;
+const sdir=cx=>cx>WW/2?1:-1;                       // Start auf der Seite mit mehr Platz
+const place=(dist,vx,above,vy,a)=>(pad,cx)=>{
+  const dir=camp.dir,room=dir>0?cx-90:WW-90-cx,d=Math.min(dist,room);
+  ship.x=cx-dir*d;ship.vx=dir*vx;ship.vy=vy||0;ship.a=(a||0)*dir;ship.w=0;ship.y=pad.y-V.fh-above;
 };
+const APPROACH=(dist,vx,above)=>place(dist,vx,above);
 const MISSIONS=[
  {id:'luna9',year:1966,name:'Luna 9',agency:'UdSSR',title:'Die erste weiche Landung',level:1,fuel:100,
   vehLabel:'Luna 9 (Modell: Luna)',
-  start:(pad,cx)=>{ship.a=0;ship.w=0},
+  start:place(1300,40,900),
   goal:'Lande irgendwo sanft auf dem Mond. Der Airbag verzeiht harte Landungen.',
   brief:['Februar 1966: Noch nie hat eine Sonde weich auf einem anderen Himmelskörper aufgesetzt.',
          'Luna 9 bremst mit einer Rakete und lässt die Kapsel auf Airbags auf den Mond fallen.',
          'Der Schub ist schwach und die Drehung träge. Fliege früh an und spare Treibstoff.'],
   medals:{fuel:[.5,.25]},medalTxt:'Gold: mehr als 50 % Treibstoff übrig · Silber: mehr als 25 %',
+  events:[{t:3,kind:'msg',txt:'BODENSTATION: BREMSRAKETE BEREIT. ZÜNDUNG NACH EIGENEM ERMESSEN.'}],
   docs:[{t:'telex',h:'FUNKSPRUCH',l:['AN: BODENSTATION','BETR: ABSTIEGSPHASE','','BREMSRAKETE ZÜNDET AUF','ETWA 75 KM HÖHE.','KAPSEL TRENNT SICH','KURZ VOR DEM AUFSETZEN.','','LANDUNG AIRBAG-GESCHÜTZT.']},
         {t:'sheet'},
         {t:'profile',pts:[[0,.95],[.35,.7],[.6,.4],[.8,.2],[1,.02]],lab:[[.35,'Bremsrakete'],[.8,'Kapsel trennt'],[1,'Aufsetzen']]}],
   hist:['Luna 9 setzte am 3. Februar 1966 im Oceanus Procellarum auf. Es war die erste weiche Landung auf dem Mond.',
         'Die Kapsel öffnete sich wie eine Blüte und schickte Panoramabilder der Mondoberfläche zur Erde.']},
- {id:'apollo11',year:1969,name:'Apollo 11',agency:'NASA',title:'Der Adler landet',level:17,fuel:44,
+ {id:'apollo11',year:1969,name:'Apollo 11',agency:'NASA',title:'Der Adler landet und fliegt heim',level:17,fuel:140,
   vehLabel:'Apollo-Fähre Eagle (LEM)',
-  start:APPROACH(900,30,380),hazard:[-390,-60],hazName:'GERÖLLFELD',hazCrash:'Geröllfeld: Landebeine gebrochen',alarms:[8,17],
-  goal:'Überfliege das Geröllfeld und lande auf dem Zielfeld. Der Treibstoff ist knapp.',
+  start:place(2000,100,1900),hazard:[-430,-70],hazKind:'boulders',hazName:'GERÖLLFELD',hazCrash:'Geröllfeld: Landebeine gebrochen',
+  ascent:{shared:1,alt:2300,wait:7,fuel:100,gk:.5,craft:'csm',target:'COLUMBIA',surf:['FLAGGE GESETZT','GESTEINSPROBEN GESAMMELT','SEISMOMETER AUFGESTELLT']},
+  events:[{t:4,kind:'msg',txt:'HOUSTON: WIR HABEN SIE IM BLICK. ALLES GUT.'},
+          {t:15,kind:'sensor',dur:5,txt:'PROGRAMMALARM 1202: HÖHENANZEIGE GESTÖRT',shake:5},
+          {t:22,kind:'msg',txt:'ARMSTRONG: ICH ÜBERNEHME VON HAND.'},
+          {t:30,kind:'sensor',dur:4,txt:'PROGRAMMALARM 1201: HÖHENANZEIGE GESTÖRT',shake:5},
+          {t:36,kind:'msg',txt:'HOUSTON: 60 SEKUNDEN TREIBSTOFF.'}],
+  goal:'Überfliege das Geröllfeld und lande auf dem Zielfeld. Danach geht es mit dem Aufstieg zurück zu Columbia.',
   brief:['Juli 1969: Der Computer steuert Eagle auf ein Feld voller Felsbrocken, und Alarme laufen auf.',
          'Armstrong übernimmt von Hand, fliegt über das Hindernis und sucht eine ebene Stelle.',
-         'Das rote Geröllfeld liegt vor dem Zielfeld. Wer dort aufsetzt, zerbricht die Beine.'],
-  medals:{fuel:[.22,.10]},medalTxt:'Gold: mehr als 22 % Treibstoff übrig · Silber: mehr als 10 %',
+         'Nach der Landung startet die Fähre wieder und dockt an das Mutterschiff an. Mit denselben drei Tasten.'],
+  medals:{fuel:[.62,.5]},medalTxt:'Ein Tank für Abstieg und Aufstieg · Gold: mehr als 62 % des Vorrats nach der Landung · Silber: mehr als 50 % · Abprall beim Docken kostet Medaillen',
   docs:[{t:'map'},
         {t:'telex',h:'FUNKSPRUCH',l:['AN: EAGLE','','BODEN: TREIBSTOFF','WIRD KNAPP. WIR','BEOBACHTEN ALLE','WERTE.','','ANTWORT: PROGRAMM-','ALARM 1202 LÄUFT.']},
         {t:'profile',pts:[[0,.9],[.3,.65],[.55,.45],[.8,.2],[1,.02]],lab:[[.3,'Alarm'],[.55,'Felder'],[1,'Landung']]}],
   hist:['Am 20. Juli 1969 landete Eagle im Meer der Ruhe. Neil Armstrong übernahm die Steuerung selbst, um Felsbrocken auszuweichen.',
-        'Beim Abstieg meldete der Bordcomputer die Programmalarme 1201 und 1202. Am Ende blieben nur wenige Sekunden Treibstoff.']},
- {id:'apollo12',year:1969,name:'Apollo 12',agency:'NASA',title:'Die Präzisionslandung',level:17,fuel:46,
+        'Beim Abstieg meldete der Bordcomputer die Programmalarme 1201 und 1202. Nach etwa 21 Stunden startete die Fähre wieder und dockte an Columbia an.']},
+ {id:'apollo12',year:1969,name:'Apollo 12',agency:'NASA',title:'Die Präzisionslandung',level:17,fuel:140,
   vehLabel:'Apollo-Fähre Intrepid (LEM)',
-  start:APPROACH(850,26,360),needPad:true,
-  goal:'Setze mitten auf dem Zielfeld auf. Nur die Mitte zählt Gold.',
+  start:place(1900,90,1800),needPad:true,
+  ascent:{shared:1,alt:2300,wait:7,fuel:100,gk:.5,craft:'csm',target:'YANKEE CLIPPER',surf:['SURVEYOR 3 BESUCHT','TEILE DER SONDE GEBORGEN','GESTEINSPROBEN GESAMMELT']},
+  events:[{t:4,kind:'msg',txt:'CONRAD: DER ZIELPUNKT SIEHT GUT AUS.'},
+          {t:16,kind:'msg',txt:'BEAN: KRATERRAND VORAUS. ANFLUG HALTEN.'},
+          {t:30,kind:'msg',txt:'STAUB FLIEGT AB. SICHT WIRD SCHLECHTER.'}],
+  goal:'Setze mitten auf dem Zielfeld auf. Nur die Mitte zählt Gold. Dann Aufstieg und Docken.',
   brief:['November 1969: Diesmal soll die Landung genau sitzen, nahe der alten Sonde Surveyor 3.',
          'Conrad und Bean fliegen die Fähre fast auf einer Linie zum Ziel.',
          'Gelandet wird nur auf dem Zielfeld. Je näher an der Mitte, desto mehr Medaillen.'],
-  medals:{prec:[22,46]},medalTxt:'Gold: weniger als 2 m von der Mitte · Silber: weniger als 5 m',
+  medals:{prec:[22,46]},medalTxt:'Ein Tank für Abstieg und Aufstieg · Gold: weniger als 2 m von der Mitte · Silber: weniger als 5 m · Abprall beim Docken kostet Medaillen',
   docs:[{t:'map'},{t:'sheet'},
         {t:'telex',h:'FUNKSPRUCH',l:['AN: INTREPID','','ZIELPUNKT LIEGT','AUF DEM ABSTIEGS-','PFAD. ANFLUG','AUF KRATERRAND','ACHTEN.','','STAUB FLIEGT AB','ETWA 30 M HÖHE.']}],
   hist:['Am 19. November 1969 setzte Intrepid im Oceanus Procellarum auf, rund 180 Meter von der Sonde Surveyor 3 entfernt.',
-        'Die Astronauten holten Teile der Sonde zurück zur Erde, um zu sehen, wie sie das Mondvakuum überstanden hatte.']},
- {id:'viking1',year:1976,name:'Viking 1',agency:'NASA',title:'Erste Landung auf dem Mars',level:26,fuel:40,
+        'Die Astronauten holten Teile der Sonde zurück zur Erde. Danach startete die Fähre und dockte an Yankee Clipper an.']},
+ {id:'viking1',year:1976,name:'Viking 1',agency:'NASA',title:'Erste Landung auf dem Mars',level:26,fuel:42,
   vehLabel:'Viking-Lander (Modell: Blue Moon)',
-  start:(pad,cx)=>{
-    const dir=cx-600>=300?1:-1;camp.dir=dir;
-    ship.x=cx-dir*600;ship.vx=dir*55;ship.vy=120;ship.a=0;ship.w=0;ship.y=pad.y-V.fh-1500;
-  },
+  start:place(600,55,1900,120),
   chute:{alt:1000,kD:.62,wind:-5},
+  events:[{t:2,kind:'msg',txt:'ORBITER: LANDER GETRENNT. EINTRITT IN DIE ATMOSPHÄRE.'},
+          {t:16,kind:'msg',txt:'BODENSTATION: HITZESCHILD GETRENNT. RADAR AKTIV.'}],
   goal:'Der Fallschirm öffnet sich selbst. Wirf ihn mit der Leertaste ab und lande mit dem Triebwerk.',
   brief:['Juli 1976: Die Marsluft ist dünn. Ein Fallschirm bremst Viking, aber nicht genug für die Landung.',
          'Unter dem Schirm sind Triebwerk und Steuerung gesperrt. Der Wind treibt dich vom Ziel weg.',
@@ -2221,56 +2233,142 @@ const MISSIONS=[
         {t:'sheet'}],
   hist:['Viking 1 landete am 20. Juli 1976 in der Chryse-Ebene, genau sieben Jahre nach Apollo 11. Es war die erste Marsmission der NASA mit einer Landung.',
         'Der Lander bremste mit Hitzeschild, Fallschirm und Bremstriebwerken. Er arbeitete bis 1982 und schickte Bilder und Messdaten.']},
+ {id:'curiosity',year:2012,name:'Curiosity',agency:'NASA',title:'Der Himmelskran',level:18,fuel:64,
+  vehLabel:'Curiosity-Landestufe (Modell: LEM)',
+  start:place(560,50,1900,110),
+  chute:{alt:1000,kD:.58,wind:-4},hazard:[-470,-110],hazKind:'boulders',hazName:'FELSBROCKEN',hazCrash:'Felsbrocken: Landebeine gebrochen',needPad:true,
+  events:[{t:2,kind:'msg',txt:'EINTRITT: SIEBEN MINUTEN, IN DENEN NIEMAND EINGREIFEN KANN.'},
+          {t:14,kind:'gust',dur:4,ax:-18,txt:'WINDBÖE'},
+          {t:20,kind:'msg',txt:'RADAR HAT DEN BODEN. BREMSSTUFE BEREIT.'}],
+  goal:'Wirf den Schirm rechtzeitig ab, überfliege die Felsen am Kraterrand und lande auf dem Zielfeld.',
+  brief:['August 2012: Curiosity ist ein Rover so groß wie ein Auto, zu schwer für Airbags.',
+         'Der Schirm bremst, dann zündet die Bremsstufe. Sie bleibt in der Luft und seilt den Rover ab.',
+         'Das Zielfeld im Gale-Krater ist eng, davor liegen Felsen. Es zählt die Genauigkeit.'],
+  medals:{prec:[24,50]},medalTxt:'Gold: weniger als 2,4 m von der Mitte · Silber: weniger als 5 m',
+  docs:[{t:'profile',pts:[[0,.97],[.2,.8],[.4,.55],[.68,.25],[1,.02]],lab:[[.2,'Schirm öffnet'],[.68,'Abwurf'],[1,'Aufsetzen']]},
+        {t:'map'},
+        {t:'telex',h:'MISSIONSNOTIZ',l:['PHASE 1: EINTRITT','PHASE 2: SCHIRM','PHASE 3: BREMS-','STUFE ZÜNDET','PHASE 4: SEIL-','ABSTIEG DES','ROVERS.','','ZIEL: GALE-KRATER.']}],
+  hist:['Curiosity landete am 6. August 2012 im Gale-Krater. Eine Bremsstufe hielt den Rover an Seilen in der Luft und setzte ihn behutsam ab.',
+        'Das Landeverfahren gilt bis heute als eines der kühnsten der Raumfahrt und hat funktioniert.']},
+ {id:'chandrayaan3',year:2023,name:'Chandrayaan-3',agency:'ISRO',title:'Landung am Südpol des Mondes',level:25,fuel:70,
+  vehLabel:'Vikram (Modell: Blue Moon)',
+  start:place(1500,60,1500),hazard:[-440,-90],hazKind:'crater',hazName:'KRATER',hazCrash:'Krater: Hang zu steil',needPad:true,
+  events:[{t:4,kind:'msg',txt:'LANDER: ABSTIEG BEGINNT. SENSOREN IN ORDNUNG.'},
+          {t:20,kind:'msg',txt:'LANDER: SUCHE NACH EINEM SICHEREN LANDEPLATZ.'},
+          {t:34,kind:'msg',txt:'GEFAHRENVERMEIDUNG AKTIV. KRATER VORAUS.'}],
+  goal:'Überfliege den Krater und setze nahe der Mitte des Zielfelds auf.',
+  brief:['August 2023: Der erste Versuch, Chandrayaan-2, ist 2019 kurz vor der Landung gescheitert.',
+         'Diesmal bremst Vikram in mehreren Stufen, sucht per Kamera einen ebenen Platz und weicht Hindernissen aus.',
+         'Der Südpol ist rau: Krater, Hänge und lange Schatten. Plane den Anflug und halte die Neigung klein.'],
+  medals:{prec:[28,60]},medalTxt:'Gold: weniger als 2,8 m von der Mitte · Silber: weniger als 6 m',
+  docs:[{t:'map'},{t:'sheet'},
+        {t:'telex',h:'MISSIONSNOTIZ',l:['ZIEL: NAHE DES','MOND-SÜDPOLS.','','ABSTIEG IN STUFEN.','KAMERA SUCHT','EBENE FLÄCHE.','','HINDERNIS-','VERMEIDUNG AKTIV.']}],
+  hist:['Chandrayaan-3 setzte am 23. August 2023 nahe dem Südpol des Mondes auf. Indien war damit das vierte Land mit einer weichen Mondlandung.',
+        'Danach rollte der kleine Rover Pragyan aus dem Lander und untersuchte den Boden in der Umgebung.']},
+ {id:'slim',year:2024,name:'SLIM',agency:'JAXA',title:'Landung auf den Punkt',level:9,fuel:74,
+  vehLabel:'SLIM (Modell: Nova)',
+  start:place(1400,55,1400),hazard:[-360,-80],hazKind:'boulders',hazName:'FELSBROCKEN',hazCrash:'Felsbrocken: Lander gekippt',needPad:true,
+  events:[{t:5,kind:'msg',txt:'SLIM: ZIELPUNKT-ERKENNUNG LÄUFT. ABWEICHUNG WIRD GEMESSEN.'},
+          {t:22,kind:'engine',dur:16,k:.55,txt:'EIN TRIEBWERK AUSGEFALLEN: SCHUB GEHALBIERT'},
+          ],
+  goal:'Setze so nah wie möglich an der Mitte des Zielfelds auf. Mitten im Anflug fällt ein Triebwerk aus.',
+  brief:['Januar 2024: Japans Mondlander soll nicht irgendwo landen, sondern auf wenige Meter genau.',
+         'Er erkennt Krater auf der Oberfläche und vergleicht sie mit seiner Karte.',
+         'Kurz vor dem Boden fällt ein Triebwerk aus. Der Schub halbiert sich für eine Weile.'],
+  medals:{prec:[20,45]},medalTxt:'Gold: weniger als 2 m von der Mitte · Silber: weniger als 4,5 m',
+  docs:[{t:'map'},
+        {t:'telex',h:'MISSIONSNOTIZ',l:['ZIEL: GENAUIGKEIT','IM BEREICH VON','WENIGEN DUTZEND M.','','KRATERERKENNUNG','LÄUFT ÜBER KAMERA','UND KARTE.']},
+        {t:'sheet'}],
+  hist:['SLIM landete am 19. Januar 2024 sehr nahe an seinem Zielpunkt. Ein Triebwerk fiel kurz vor dem Aufsetzen aus.',
+        'Der Lander kam schief zu stehen, lieferte aber trotzdem Daten und Bilder. Japan wurde das fünfte Land mit einer weichen Mondlandung.']},
+ {id:'odysseus',year:2024,name:'Odysseus',agency:'Intuitive Machines',title:'Die Höhenmesser fallen aus',level:9,fuel:68,
+  vehLabel:'Odysseus (Modell: Nova)',
+  start:place(1300,55,1400),hazard:[-380,-80],hazKind:'crater',hazName:'KRATER',hazCrash:'Krater: Lander gekippt',needPad:true,
+  events:[{t:5,kind:'msg',txt:'FLIGHT: LASER-HÖHENMESSER NICHT AKTIV. WIR NUTZEN EIN EXPERIMENT.'},
+          {t:20,kind:'sensor',dur:26,txt:'HÖHENMESSER AUSGEFALLEN'},
+          {t:48,kind:'msg',txt:'HÖHENDATEN WIEDER DA. ENDANFLUG.'}],
+  goal:'Mitten im Anflug fällt die Höhenanzeige aus. Lande trotzdem sanft auf dem Zielfeld.',
+  brief:['Februar 2024: Odysseus ist das erste private Raumfahrzeug, das weich auf dem Mond landen soll.',
+         'Vor der Landung stellt sich heraus, dass die Laser-Höhenmesser nicht eingeschaltet wurden.',
+         'Die Höhenanzeige fehlt dir im Anflug. Schätze die Höhe am Boden, am Schatten und am Staub.'],
+  medals:{fuel:[.25,.1]},medalTxt:'Gold: mehr als 25 % Treibstoff übrig · Silber: mehr als 10 %',
+  docs:[{t:'telex',h:'FUNKSPRUCH',l:['AN: ODYSSEUS','','LASER-MESSER NICHT','AKTIV. EXPERIMENT','DER NASA ALS ERSATZ','FÜR DEN ENDANFLUG.','','ANTWORT: WERTE','WERDEN GEPRÜFT.']},
+        {t:'map'},{t:'sheet'}],
+  hist:['Odysseus landete am 22. Februar 2024 nahe dem Südpol des Mondes. Es war die erste US-Landung seit Apollo 17 und die erste eines privaten Unternehmens.',
+        'Die Laser-Höhenmesser waren nicht aktiv, ein NASA-Experiment diente als Ersatz. Beim Aufsetzen kippte der schmale Lander zur Seite.']},
 
  // ---- Zukunft ----
- {id:'artemis4',year:2028,future:'geplant',name:'Artemis IV',agency:'NASA · SpaceX',title:'Zurück zum Mond: Südpol',level:41,fuel:56,
+ {id:'artemis4',year:2028,future:'geplant',name:'Artemis IV',agency:'NASA · SpaceX',title:'Zurück zum Mond: Südpol',level:41,fuel:160,
   vehLabel:'Starship HLS (geplant)',
-  start:APPROACH(1000,20,520),hazard:[-420,-90],hazName:'KRATER',hazCrash:'Kraterrand: Starship kippt',needPad:true,
-  goal:'Das Starship ist riesig und träge. Überfliege den Krater und setze genau auf dem Zielfeld auf.',
+  start:place(2100,85,2100),hazard:[-470,-100],hazKind:'crater',hazName:'KRATER',hazCrash:'Kraterrand: Starship kippt',needPad:true,
+  ascent:{shared:1,alt:2500,wait:8,fuel:100,gk:.5,craft:'orion',target:'ORION',surf:['FLAGGE GESETZT','EISPROBEN AUS DEM SCHATTENKRATER','AUFSTIEG VORBEREITET']},
+  events:[{t:5,kind:'msg',txt:'LANDESCHIFF: ABSTIEG AUS DER UMLAUFBAHN BEGINNT.'},
+          {t:20,kind:'msg',txt:'SÜDPOL: LANGE SCHATTEN. SICHT AUF KRATER SCHLECHT.'},
+          {t:34,kind:'engine',dur:7,k:.75,txt:'SCHUB INSTABIL: TRIEBWERKE NACHREGELN'}],
+  goal:'Überfliege den Krater und setze genau auf dem Zielfeld auf. Danach Aufstieg und Docken an Orion.',
   brief:['Am Südpol des Mondes stehen die Sonne tief und die Schatten lang. Hier soll die erste Crew seit Apollo landen.',
          'Das Landeschiff ist hoch wie ein Haus. Der Schub fährt langsam hoch, und das Schiff kippt leicht.',
-         'Ein Krater liegt vor dem Zielfeld. Plane den Anflug früh und halte die Neigung klein.'],
-  medals:{prec:[32,62]},medalTxt:'Gold: weniger als 3 m von der Mitte · Silber: weniger als 6 m',
+         'Nach der Mondwoche startet es wieder und dockt oben an das Mutterschiff an.'],
+  medals:{prec:[32,62]},medalTxt:'Ein Tank für Abstieg und Aufstieg · Gold: weniger als 3 m von der Mitte · Silber: weniger als 6 m · Abprall beim Docken kostet Medaillen',
   docs:[{t:'map'},{t:'sheet'},
         {t:'telex',h:'MISSIONSNOTIZ',l:['ZIEL: SÜDPOL-REGION','','TIEFSTAND DER SONNE.','LANGE SCHATTEN,','SCHLECHTE SICHT AUF','KRATER UND HÄNGE.','','LANDEZIEL NUR MIT','PRÄZISIONSANFLUG.']}],
   hist:['NASA plant die erste Mondlandung mit Menschen seit Apollo für Artemis IV, derzeit für 2028 angepeilt, am Südpol des Mondes.',
-        'Zwei Crewmitglieder steigen in einer Starship-Landefähre ab und bleiben etwa eine Woche. Der Plan kann sich noch ändern.']},
- {id:'marscrew',year:'ca. 2035',future:'denkbar',name:'Bemannte Marslandung',agency:'Zukunft',title:'Der Überschlag',level:42,fuel:62,
+        'Zwei Crewmitglieder steigen in einer Starship-Landefähre ab und bleiben etwa eine Woche. Der Plan kann sich noch ändern, das Docken im Spiel ist vereinfacht.']},
+ {id:'marscrew',year:'ca. 2035',future:'denkbar',name:'Bemannte Marslandung',agency:'Zukunft',title:'Landung und Heimstart',level:42,fuel:76,
   vehLabel:'Starship (Konzept)',
-  start:(pad,cx)=>{
-    const dir=cx-700>=300?1:-1;camp.dir=dir;
-    ship.x=cx-dir*700;ship.vx=dir*70;ship.vy=70;ship.a=dir*1.4;ship.w=0;ship.y=pad.y-V.fh-1050;
-  },
+  start:place(520,70,1700,80,1.4),
   belly:{kD:.45},needPad:true,
-  goal:'Das Schiff fällt flach auf dem Bauch und bremst mit der Luft. Drehe es rechtzeitig senkrecht und lande auf dem Zielfeld.',
+  ascent:{alt:2600,wait:9,fuel:100,gk:.5,craft:'hermes',target:'MARS-ORBITER',surf:['FLAGGE GESETZT','BODENPROBEN GENOMMEN','TREIBSTOFF FÜR DEN HEIMSTART PRODUZIERT']},
+  events:[{t:4,kind:'msg',txt:'EINTRITT: HITZESCHILD GLÜHT. BAUCH VORAN.'},
+          {t:18,kind:'gust',dur:5,ax:22,txt:'STAUBSTURM-BÖE'},
+          {t:30,kind:'msg',txt:'JETZT SENKRECHT DREHEN UND ZÜNDEN.'}],
+  goal:'Das Schiff fällt flach und bremst mit der Luft. Drehe es rechtzeitig senkrecht, lande auf dem Zielfeld, starte wieder und docke.',
   brief:['Ein Schiff dieser Größe passt nicht unter einen Fallschirm. Es fällt flach auf dem Bauch und bremst an der dünnen Marsluft.',
          'Dann kippt es kurz vor dem Boden senkrecht, zündet die Triebwerke und setzt auf.',
-         'Drehe zu früh, und du verlierst die Luftbremse. Drehe zu spät, und du schaffst die Drehung nicht mehr.'],
-  medals:{fuel:[.3,.12]},medalTxt:'Gold: mehr als 30 % Treibstoff übrig · Silber: mehr als 12 %',
+         'Danach startet die Crew wieder und dockt an das Mutterschiff in der Umlaufbahn an.'],
+  medals:{fuel:[.3,.12]},medalTxt:'Gold: mehr als 30 % Treibstoff bei der Landung · Silber: mehr als 12 % · Abprall beim Docken kostet Medaillen',
   docs:[{t:'profile',pts:[[0,.97],[.3,.75],[.62,.35],[.78,.2],[1,.02]],lab:[[.3,'Bauchflug'],[.7,'Überschlag'],[1,'Aufsetzen']]},
         {t:'telex',h:'MISSIONSNOTIZ',l:['PHASE 1: EINTRITT','BAUCH VORAN.','','PHASE 2: UM-','SCHLAG AUF ETWA','1 KM HÖHE.','','PHASE 3: LANDE-','BRENNEN, SETZEN.']},
         {t:'sheet'}],
   hist:['Einen festen Termin für Menschen auf dem Mars gibt es nicht. SpaceX nennt unbemannte Flüge in den nächsten Startfenstern und Menschen frühestens ab Ende der 2020er.',
-        'Viele Fachleute halten das für sehr ehrgeizig. Das Landeverfahren mit Überschlag ist das Konzept des Starship.']},
- {id:'europa',year:'Konzept',future:'Konzept',name:'Europa-Lander',agency:'Zukunft',title:'Landung unter Jupiters Strahlung',level:11,fuel:50,
+        'Viele Fachleute halten das für sehr ehrgeizig. Landeverfahren mit Überschlag und Heimstart sind Konzepte, im Spiel stark vereinfacht.']},
+ {id:'europa',year:'Konzept',future:'Konzept',name:'Europa-Lander',agency:'Zukunft',title:'Landung unter Jupiters Strahlung',level:11,fuel:62,
   vehLabel:'Europa-Lander (Modell: Nova)',
-  start:APPROACH(800,24,360),hazard:[-330,-70],hazName:'EISZACKEN',hazCrash:'Eiszacken: Lander aufgespießt',timeLimit:75,needPad:true,
+  start:place(1500,60,1500),hazard:[-420,-90],hazKind:'spikes',hazName:'EISZACKEN',hazCrash:'Eiszacken: Lander aufgespießt',timeLimit:105,needPad:true,
+  events:[{t:6,kind:'msg',txt:'JUPITER-FELD: STRAHLUNG STEIGT. ELEKTRONIK IM ZEITLIMIT.'},
+          {t:30,kind:'sensor',dur:4,txt:'STRAHLUNGSSPITZE: BORDRECHNER NEUSTART, HÖHE FEHLT'},
+          {t:55,kind:'msg',txt:'EISZACKEN VORAUS. NICHT DARÜBER SETZEN.'}],
   goal:'Jupiters Strahlung zerstört die Elektronik. Lande vor Ablauf der Zeit auf dem Zielfeld.',
   brief:['Unter dem Eis von Europa liegt vielleicht ein Ozean. Ein Lander könnte die Oberfläche untersuchen.',
          'Jupiters Strahlung ist dort so stark, dass Elektronik nur kurz überlebt. Die Zeit läuft von Anfang an.',
          'Der Lander ist schmal und kippt leicht. Vor dem Ziel stehen scharfe Eiszacken.'],
   medals:{fuel:[.3,.12]},medalTxt:'Gold: mehr als 30 % Treibstoff übrig · Silber: mehr als 12 %',
-  docs:[{t:'telex',h:'MISSIONSNOTIZ',l:['WARNUNG: HOHE','STRAHLUNGSDOSIS.','','RESTLAUFZEIT DER','BORDELEKTRONIK:','75 SEKUNDEN','BIS ZUM AUSFALL.','','GRUNDZEIT BEACHTEN.']},
+  docs:[{t:'telex',h:'MISSIONSNOTIZ',l:['WARNUNG: HOHE','STRAHLUNGSDOSIS.','','RESTLAUFZEIT DER','BORDELEKTRONIK:','105 SEKUNDEN','BIS ZUM AUSFALL.','','GRUNDZEIT BEACHTEN.']},
         {t:'map'},{t:'sheet'}],
   hist:['NASA hat eine Landesonde für Europa als Konzept untersucht, eine feste Mission gibt es dafür nicht. Die Sonde Europa Clipper soll den Mond vorher aus der Umlaufbahn erkunden.',
         'Jupiters Strahlung ist an der Oberfläche so stark, dass Elektronik ohne Schutz nur kurz überlebt.']},
- {id:'dragonfly',year:2034,future:'geplant',name:'Dragonfly',agency:'NASA',title:'Titan: Landung in den Dünen',level:5,fuel:45,
+ {id:'io',year:'Konzept',future:'Konzept',name:'Io-Sonde',agency:'Zukunft',title:'Landung auf der Vulkanwelt',level:15,fuel:62,
+  vehLabel:'Io-Lander (Modell: Nova)',
+  start:place(1500,60,1500),hazard:[-420,-100],hazKind:'lava',hazName:'LAVASEE',hazCrash:'Lavasee: Lander geschmolzen',timeLimit:110,needPad:true,
+  events:[{t:6,kind:'msg',txt:'IO: VULKANAUSBRUCH AM HORIZONT. SCHWEFELFAHNE.'},
+          {t:28,kind:'gust',dur:5,ax:20,txt:'AUSWURF: ASCHEFRONT TRIFFT DEN LANDER'},
+          {t:58,kind:'msg',txt:'LAVASEE VORAUS. ZIELFELD DAHINTER.'}],
+  goal:'Der See aus flüssiger Lava liegt vor dem Zielfeld. Lande vor Ablauf der Zeit auf dem Zielfeld.',
+  brief:['Io ist der vulkanisch aktivste Körper im Sonnensystem. Seen aus Lava und Fahnen aus Schwefel prägen die Oberfläche.',
+         'Jupiters Strahlung ist hier noch stärker als bei Europa. Die Zeit läuft von Anfang an.',
+         'Vor dem Zielfeld liegt ein Lavasee. Wer hineinsinkt, ist verloren.'],
+  medals:{fuel:[.3,.12]},medalTxt:'Gold: mehr als 30 % Treibstoff übrig · Silber: mehr als 12 %',
+  docs:[{t:'map'},
+        {t:'telex',h:'MISSIONSNOTIZ',l:['ZIEL: EBENE NAHE','EINES LAVASEES.','','AUSBRÜCHE MÖGLICH.','ASCHE UND DRUCK','STÖREN DEN ABSTIEG.','','STRAHLUNG: ZEIT-','LIMIT BEACHTEN.']},
+        {t:'sheet'}],
+  hist:['Eine Landung auf Io ist bisher nur eine Idee. Raumsonden wie Galileo und Juno haben den Mond aus der Nähe beobachtet.',
+        'Die Oberfläche ist heiß, und Jupiters Strahlung ist dort noch stärker als auf Europa. Ohne starken Schutz hält Elektronik nur kurz.']},
+ {id:'dragonfly',year:2034,future:'geplant',name:'Dragonfly',agency:'NASA',title:'Titan: Landung in den Dünen',level:5,fuel:56,
   vehLabel:'Dragonfly (Modell: Luna)',
-  start:(pad,cx)=>{
-    const dir=cx-850>=300?1:-1;camp.dir=dir;
-    ship.x=cx-dir*850;ship.vx=dir*30;ship.vy=90;ship.a=0;ship.w=0;ship.y=pad.y-V.fh-1400;
-  },
-  chute:{alt:1100,kD:.45,wind:14},hazard:[-520,-140],hazName:'METHAN-SEE',hazCrash:'Methan-See: Kapsel versinkt',needPad:true,
+  start:place(1000,35,1900,90),
+  chute:{alt:1100,kD:.45,wind:14},hazard:[-560,-140],hazKind:'lake',hazName:'METHAN-SEE',hazCrash:'Methan-See: Kapsel versinkt',needPad:true,
+  events:[{t:3,kind:'msg',txt:'EINTRITT: DICHTE ORANGE LUFT. SCHIRM GEHT AUF.'},
+          {t:20,kind:'gust',dur:5,ax:16,txt:'WIND VON DER SEESEITE'}],
   goal:'Der Wind trägt dich über einen See. Wirf den Schirm rechtzeitig ab und lande auf einem Landeplatz.',
   brief:['Titan hat dichte Luft, wenig Schwerkraft und Seen aus flüssigem Methan. Ein Fallschirm bremst hier sehr gut.',
          'Dragonfly soll sich vom Schirm lösen und danach fliegen können. Der Wind treibt dich über das Landegebiet.',
@@ -2281,6 +2379,22 @@ const MISSIONS=[
         {t:'telex',h:'MISSIONSNOTIZ',l:['ZIEL: DÜNENFELD','SÜDLICH DES KRATERS','SELK.','','DICHTE LUFT: SCHIRM','BREMST STARK. WIND','TREIBT SEITLICH.','','LÖSEN UND FLIEGEN.']}],
   hist:['Dragonfly soll im Juli 2028 starten und 2034 auf Titan ankommen, im Dünengebiet südlich des Kraters Selk.',
         'Die Sonde ist ein Rotorfluggerät mit acht Rotoren. Sie soll nach der Landung zu vielen Orten fliegen und Proben untersuchen.']},
+ {id:'ceres',year:'ca. 2050',future:'denkbar',name:'Ceres-Bergbau',agency:'Zukunft',title:'Rohstoffe aus dem Asteroidengürtel',level:30,fuel:62,
+  vehLabel:'Bergbau-Lander (Modell: Blue Moon)',
+  start:place(1600,60,1700),hazard:[-440,-100],hazKind:'boulders',hazName:'GERÖLLFELD',hazCrash:'Geröllfeld: Landebeine gebrochen',needPad:true,
+  events:[{t:5,kind:'msg',txt:'CERES: SCHWACHE SCHWERKRAFT. LANGSAM SINKEN, SPRIT SPAREN.'},
+          {t:26,kind:'leak',dur:7,rate:1.1,txt:'TANKVENTIL UNDICHT: TREIBSTOFF VERLUST'},
+          {t:52,kind:'msg',txt:'GERÖLLFELD VORAUS. ZIELFELD DAHINTER.'}],
+  goal:'Überfliege das Geröllfeld und lande auf dem Zielfeld. Unterwegs verlierst du durch ein Leck Treibstoff.',
+  brief:['Ceres ist der größte Körper im Asteroidengürtel und enthält vermutlich viel Wasser und Rohstoffe.',
+         'Ein Bergbau-Lander soll hier Material fördern. Die Schwerkraft ist winzig, ein Fehler trägt dich weit weg.',
+         'Unterwegs wird ein Tankventil undicht. Du musst sparsamer fliegen, als du dachtest.'],
+  medals:{fuel:[.25,.1]},medalTxt:'Gold: mehr als 25 % Treibstoff übrig · Silber: mehr als 10 %',
+  docs:[{t:'map'},
+        {t:'telex',h:'MISSIONSNOTIZ',l:['ZIEL: EBENE NAHE','DER HELLEN','SALZFLECKEN.','','SCHWERKRAFT GERING.','TANKDRUCK PRÜFEN.','','LANDEFELD HINTER','GERÖLLFELD.']},
+        {t:'sheet'}],
+  hist:['Ceres ist der größte Körper im Asteroidengürtel zwischen Mars und Jupiter. Die Raumsonde Dawn umkreiste ihn von 2015 bis 2018.',
+        'Landungen auf Ceres sind bisher nicht geplant. Ob sich Bergbau dort einmal lohnt, ist offen.']},
 ];
 
 // ---------- Zustand ----------
@@ -2291,6 +2405,8 @@ const stars=id=>(save[id]&&save[id].s)||0;
 const unlocked=i=>i===0||!!save.__all||stars(MISSIONS[i-1].id)>0;
 function persist(){try{localStorage.setItem(CKEY,JSON.stringify(save))}catch(e){}}
 const cur=()=>MISSIONS[camp.idx];
+const ROW0=118,ROWH=38,ROWP=42,FUT=MISSIONS.findIndex(m=>m.future);
+const ROWY=i=>ROW0+i*ROWP+(i>=FUT?30:0);
 const fmt=t=>{const s=Math.floor(t);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
 // ---------- 3D: Fallschirm und Hindernisfeld ----------
@@ -2302,19 +2418,128 @@ const dome=new THREE.Mesh(new THREE.SphereGeometry(64,28,10,0,Math.PI*2,0,Math.P
 dome.scale.set(1,.8,1);chuteG.add(dome);
 const LN=12,lnGeo=new THREE.BufferGeometry();lnGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(LN*6),3));
 const lines=new THREE.LineSegments(lnGeo,new THREE.LineBasicMaterial({color:0xe6e6e6,toneMapped:false}));lines.frustumCulled=false;chuteG.add(lines);
-let hazG=null;
+// ---------- Gelände und Hindernisse, wie sie wirklich aussehen würden ----------
+// Die Zone wird erst beim Geländebau berechnet (die Plattformen stehen dann schon), deshalb lazy.
+camp.stamp=0;camp.zn=null;
+function getZone(){
+  if(camp.screen!=='play'||!pads.length)return null;
+  const m=cur();if(!m.hazard||!m.hazKind)return null;
+  if(camp.zn&&camp.zn.stamp===camp.stamp)return camp.zn;
+  const pad=pads[0],cx=(pad.x1+pad.x2)/2,dir=sdir(cx);
+  const xs=[cx+dir*m.hazard[0],cx+dir*m.hazard[1]].sort((a,b)=>a-b),c=(xs[0]+xs[1])/2,R=(xs[1]-xs[0])/2;
+  let sum=0;for(let k=-2;k<=2;k++)sum+=natural(c+k*R*.5,0);
+    const ref=sum/5,Z={stamp:camp.stamp,kind:m.hazKind,x1:xs[0],x2:xs[1],c,R,ref,surf:ref+10,floor:ref+52};
+  camp.zn=Z;return Z;
+}
+const _fH=finalH;
+finalH=function(x,z){
+  let h=_fH(x,z);
+  const Z=getZone();if(!Z)return h;
+  const u=(x-Z.c)/Z.R;
+  if(Z.kind==='lake'||Z.kind==='lava'){
+    const v=z/(Z.R*1.6),r=Math.sqrt(u*u+v*v);
+    if(r<1.5){const w2=smooth(Math.min(1,(1.5-r)/.6));h=h*(1-w2)+(Z.ref-4)*w2}   // Uferebene um den See
+    if(r<1){const w=smooth(Math.min(1,(1-r)/.42));h=h*(1-w)+Z.floor*w}
+  }else if(Z.kind==='crater'){
+    const v=z/Z.R,r=Math.sqrt(u*u+v*v),D=Z.R*.6,rim=Z.R*.16;
+    if(r<1)h+=D*(1-r*r)-rim*Math.pow(r,6);
+    else if(r<3)h-=rim*Math.pow(r,-3);
+  }
+  return h;
+};
+// Felsbrocken: unregelmäßige Körper mit gleichen Eckpunkt-Versätzen
+const boulderGeo=(()=>{const g3=new THREE.IcosahedronGeometry(1,1),p=g3.attributes.position;
+  const hs=(x,y,z)=>{const s=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return s-Math.floor(s)};
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.78+.4*hs(Math.round(x*50),Math.round(y*50),Math.round(z*50));p.setXYZ(i,x*k,y*k*.9,z*k)}
+  g3.computeVertexNormals();return g3})();
+const spikeGeo=new THREE.ConeGeometry(1,1,6,1);spikeGeo.translate(0,.5,0);
+const iceMat=new THREE.MeshStandardMaterial({color:0xd5ebff,roughness:.3,metalness:.05,flatShading:true,emissive:0x1d3347,emissiveIntensity:.5,envMapIntensity:1});
+let hazG=null,lavaMat=null;
+function scatter(Z,n,mesh,sizeF,zr,taper){
+  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),pp=new THREE.Vector3(),sc=new THREE.Vector3(),col=new THREE.Color();
+  let i=0,tries=0;
+  while(i<n&&tries++<n*6){
+    const x=Z.c+(Math.random()*2-1)*Z.R,z=zr(),u=Math.abs(x-Z.c)/Z.R;
+    if(taper&&Math.random()>1-Math.pow(u,5))continue;
+    const s=sizeF(z);
+    pp.set(x,-gh(x,z)+s[1]*s[3],z);
+    e.set((Math.random()-.5)*s[4],Math.random()*6.28,(Math.random()-.5)*s[4]);q.setFromEuler(e);sc.set(s[0],s[1],s[2]);
+    M.compose(pp,q,sc);mesh.setMatrixAt(i,M);col.setScalar(.62+Math.random()*.5);mesh.setColorAt(i,col);i++;
+  }
+  mesh.count=i;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+}
 function buildHaz(){
-  if(hazG){scene.remove(hazG);hazG=null}
-  if(!camp.hz)return;
-  const [x1,x2]=camp.hz,g3=new THREE.Group(),n=Math.max(2,Math.ceil((x2-x1)/6)),pos=[],idx=[];
-  for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n;for(const z of[-70,70])pos.push(x,-gh(x,z)+2.5,z)}
-  for(let i=0;i<n;i++){const a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));geo.setIndex(idx);
-  const mat=new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false,toneMapped:false});
-  const m=new THREE.Mesh(geo,mat);m.renderOrder=2;g3.add(m);g3.userData.mat=mat;
-  const post=new THREE.MeshBasicMaterial({color:new THREE.Color(2,.3,.2),toneMapped:false});
-  for(const x of[x1,x2])for(const z of[-62,62]){const p=new THREE.Mesh(new THREE.BoxGeometry(3,28,3),post);p.position.set(x,-gh(x,z)+12,z);g3.add(p)}
+  if(hazG){scene.remove(hazG);hazG.traverse(o=>{if(o.isInstancedMesh)o.dispose()});hazG=null}
+  lavaMat=null;
+  const Z=camp.screen==='play'?getZone():null;camp.hz=Z?[Z.x1,Z.x2]:null;
+  if(!Z)return;
+  const g3=new THREE.Group(),len=Z.x2-Z.x1;
+  if(Z.kind==='boulders'||Z.kind==='crater'){
+    const n=Z.kind==='crater'?60:Math.round(len*1.5),mesh=new THREE.InstancedMesh(boulderGeo,rockMat,n+120);
+    if(Z.kind==='boulders'){
+      // Zaun aus Felsen in der Spielebene, dahinter und davor lockerer
+      scatter(Z,Math.round(len/2.4),mesh,()=>{const s=7+Math.random()*16;return[s*1.1,s*(.7+Math.random()*.5),s,.28,.5]},()=>(Math.random()-.5)*70,true);
+      const m2=new THREE.InstancedMesh(boulderGeo,rockMat,Math.round(len*1.1));
+      scatter(Z,Math.round(len*1.1),m2,z=>{const s=(3+Math.random()*13)*(Math.abs(z)>110?1.5:1);return[s,s*(.6+Math.random()*.4),s*1.1,.25,.8]},()=>(Math.random()-.5)*520,true);
+      m2.castShadow=true;m2.receiveShadow=true;g3.add(m2);
+    }else{
+      scatter(Z,60,mesh,()=>{const s=5+Math.random()*13;return[s,s*.8,s,.25,.6]},()=>(Math.random()-.5)*360,false);
+    }
+    mesh.castShadow=true;mesh.receiveShadow=true;g3.add(mesh);
+  }else if(Z.kind==='spikes'){
+    const n=Math.round(len*.9),mesh=new THREE.InstancedMesh(spikeGeo,iceMat,n+80);
+    scatter(Z,Math.round(len/3.2),mesh,()=>{const r=3.5+Math.random()*5,h=26+Math.random()*58;return[r,h,r,-.02,.22]},()=>(Math.random()-.5)*90,true);
+    const m2=new THREE.InstancedMesh(spikeGeo,iceMat,n);
+    scatter(Z,Math.round(len*.7),m2,()=>{const r=3+Math.random()*7,h=18+Math.random()*60;return[r,h,r,-.02,.3]},()=>(Math.random()-.5)*560,true);
+    for(const o of[mesh,m2]){o.castShadow=true;o.receiveShadow=true;g3.add(o)}
+  }else{   // lake | lava
+    const lava=Z.kind==='lava';
+    let mat;
+    if(lava){
+      const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),im=x.createImageData(512,512),old=SEED;SEED=77;
+      for(let j=0;j<512;j++)for(let i=0;i<512;i++){
+        const n=.55*vn(i/70,j/70)+.3*vn(i/28+4,j/28)+.15*vn(i/11,j/11+9),r=1-Math.abs(n*2-1),crack=Math.pow(Math.max(0,r-.78)/.22,1.6),k=(j*512+i)*4;
+        const hot=Math.min(1,crack*1.5+.08);
+        im.data[k]=Math.min(255,30+hot*225);im.data[k+1]=Math.min(255,6+hot*hot*150);im.data[k+2]=Math.min(255,2+hot*hot*hot*40);im.data[k+3]=255}
+      SEED=old;x.putImageData(im,0,0);
+      const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(2.4,3.2);
+      mat=new THREE.MeshBasicMaterial({map:tx,color:new THREE.Color(1.5,1.1,.9),toneMapped:false});
+    }else mat=new THREE.MeshStandardMaterial({color:0x150d07,roughness:.18,metalness:.05,envMapIntensity:.35});
+    const m=new THREE.Mesh(new THREE.CircleGeometry(1,64),mat);m.rotation.x=-Math.PI/2;m.scale.set(Z.R*.97,Z.R*1.6*.97,1);m.position.set(Z.c,-Z.surf,0);m.receiveShadow=!lava;g3.add(m);
+    if(lava){lavaMat=mat;const L=new THREE.PointLight(0xff5a1a,2.4,Z.R*3.4);L.position.set(Z.c,-Z.surf+45,60);g3.add(L)}
+    g3.userData.lake=m;
+  }
   hazG=g3;scene.add(g3);
+}
+// ---------- Mutterschiff ----------
+let moG=null;
+const moMat={body:()=>new THREE.MeshStandardMaterial({color:0xaeb3bd,metalness:.4,roughness:.45}),
+  foil:()=>new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:.9,roughness:.32}),
+  dark:()=>new THREE.MeshStandardMaterial({color:0x30343c,metalness:.6,roughness:.5}),
+  panel:()=>new THREE.MeshStandardMaterial({color:0x1b2c63,metalness:.6,roughness:.3,emissive:0x0a1230,emissiveIntensity:.6,side:THREE.DoubleSide})};
+function buildMother(kind){
+  if(moG){scene.remove(moG);moG.traverse(o=>{if(o.geometry)o.geometry.dispose()});moG=null}
+  const g3=new THREE.Group(),B_=moMat.body(),F=moMat.foil(),D=moMat.dark(),P=moMat.panel();
+  const cyl=(r1,r2,l,mat,x,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,l,28),mat);m.rotation.z=Math.PI/2;m.position.set(x||0,y||0,0);g3.add(m);return m};
+  const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z||0);g3.add(m);return m};
+  if(kind==='csm'){            // Kommando- und Servicemodul
+    cyl(30,30,120,B_,20,0);cyl(31,31,10,F,-30,0);cyl(30,12,52,B_,-106,0);                       // Servicemodul, Kapsel
+    cyl(9,22,34,D,106,0);                                                                       // Triebwerksglocke
+    box(48,3,3,D,40,34);box(46,36,2,P,50,52,0);                                                  // Antenne
+  }else if(kind==='orion'){    // Orion mit Servicemodul und vier Flügeln
+    cyl(34,34,86,B_,30,0);cyl(34,16,48,F,-37,0);cyl(10,18,26,D,86,0);
+    box(120,2,40,P,36,0,64);box(120,2,40,P,36,0,-64);
+  }else{                       // Mars-Transferschiff: langer Rumpf, Tank, große Solarflügel
+    cyl(26,26,170,B_,0,0);cyl(31,31,8,F,-70,0);cyl(31,31,8,F,70,0);cyl(26,10,40,B_,-110,0);cyl(10,18,28,D,118,0);
+    const sp=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),B_);sp.position.set(-150,0,0);g3.add(sp);
+    box(150,2,48,P,0,0,70);box(150,2,48,P,0,0,-70);
+  }
+  // Docking-Sonde nach unten und leuchtender Ring
+  const probe=new THREE.Mesh(new THREE.CylinderGeometry(9,12,24,20),D);probe.position.set(0,-42,0);g3.add(probe);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(14,2,10,28),new THREE.MeshBasicMaterial({color:new THREE.Color(.4,2,.9),toneMapped:false}));
+  ring.rotation.x=Math.PI/2;ring.position.set(0,-54,0);g3.add(ring);g3.userData.ring=ring;
+  g3.traverse(o=>{if(o.isMesh&&o.material&&o.material.type!=='MeshBasicMaterial'){o.castShadow=true}});
+  g3.visible=false;moG=g3;scene.add(g3);
 }
 function upd3D(now){
   const open=camp.screen==='play'&&camp.chute==='open';
@@ -2330,7 +2555,13 @@ function upd3D(now){
   }else if(det){
     dome.position.set(det.x,-det.y,-4);dome.rotation.z=Math.sin(now*.003)*.15;lines.visible=false;
   }
-  if(hazG)hazG.userData.mat.opacity=.22+.12*Math.sin(now*.005);
+  if(lavaMat){lavaMat.map.offset.set(now*.000006,now*.000004);const q=1.05+.12*Math.sin(now*.0023)+.06*Math.sin(now*.0071);lavaMat.color.setRGB(1.5*q,1.1*q,.9*q)}
+  if(hazG&&hazG.userData.lake)hazG.userData.lake.position.y=-camp.zn.surf+Math.sin(now*.0012)*.5;
+  if(moG){
+    const on=camp.screen==='play'&&camp.mo&&(camp.phase==='surface'||camp.phase==='ascent'||camp.phase==='locked');
+    moG.visible=!!on;
+    if(on){moG.position.set(camp.mo.x,-camp.mo.y,0);moG.userData.ring.scale.setScalar(1+.12*Math.sin(now*.008))}
+  }
 }
 
 // ---------- Missionsablauf ----------
@@ -2338,8 +2569,11 @@ function openList(){
   camp.screen='list';camp.sel=0;
   for(let i=0;i<MISSIONS.length;i++)if(unlocked(i)&&stars(MISSIONS[i].id)===0){camp.sel=i;break}
 }
+function restoreThrust(){if(camp.vtV){camp.vtV.thrust=camp.vt0;camp.vtV=null}camp.engUntil=0}
 function toList(sel){
-  camp.screen='list';camp.res=null;camp.chute=null;camp.hz=null;paused=false;
+  restoreThrust();
+  camp.screen='list';camp.res=null;camp.chute=null;camp.hz=null;camp.phase=null;camp.mo=null;paused=false;
+  if(moG)moG.visible=false;
   if(sel!=null)camp.sel=sel;
   enterMenu();
 }
@@ -2351,12 +2585,19 @@ function startMission(i){
 }
 function applyMission(){
   const m=cur();
-  camp.t=0;camp.res=null;camp.chute=null;camp.hz=null;camp.det=null;camp.alarmDone={};camp.belly=false;
+  camp.t=0;camp.res=null;camp.chute=null;camp.det=null;camp.belly=false;camp.evDone={};camp.cm=null;
+  camp.sensorUntil=0;camp.leakUntil=0;camp.leakRate=0;camp.gustUntil=0;camp.gustAx=0;
+  camp.phase=null;camp.pt=0;camp.mo=null;camp.bounces=0;camp.landRes=null;camp.tilt=0;camp.stuck=0;camp.bcd=0;camp.lockT=0;camp.dv=0;camp.dx=0;
+  restoreThrust();
   ship.fuel=ship.fuel0=m.fuel;
-  const pad=pads[0],cx=(pad.x1+pad.x2)/2;camp.pad=pad;
+  const pad=pads[0],cx=(pad.x1+pad.x2)/2;camp.pad=pad;camp.dir=sdir(cx);
   if(m.start)m.start(pad,cx);
-  if(m.hazard)camp.hz=[cx+camp.dir*m.hazard[0],cx+camp.dir*m.hazard[1]].sort((a,b)=>a-b);
   if(m.chute)camp.chute='armed';
+  if(m.ascent){
+    buildMother(m.ascent.craft);
+    const lo=Math.max(320,cx-750),hi=Math.min(WW-320,cx+750);
+    camp.mo={x:clamp(cx-camp.dir*240,lo,hi),y:pad.y-m.ascent.alt,vx:camp.dir*10,lo,hi};
+  }else if(moG)moG.visible=false;
   buildHaz();
   cam.x=ship.x;cam.y=ship.y;cam.z=1;
   state='flying';msg='';cardT=0;shake=0;flash=0;lives=LIVES0;gameOver=false;
@@ -2371,10 +2612,63 @@ function resultAction(){
   if(r&&r.ok){toList(Math.min(camp.idx+1,MISSIONS.length-1))}
   else{camp.res=null;startMission(camp.idx)}
 }
+function commit(m,s,fr){const o=save[m.id]||{s:0};if(s>o.s)o.s=s;o.f=Math.max(o.f||0,Math.round(fr*100));save[m.id]=o;persist()}
+
+// ---- Ereignisse während des Anflugs ----
+function runEvents(m,dt){
+  (m.events||[]).forEach((e,k)=>{
+    if(camp.t<e.t||camp.evDone[k])return;camp.evDone[k]=1;
+    const warn=e.kind!=='msg';camp.cm={txt:e.txt,t0:camp.t,warn};
+    if(e.kind==='alarm'){shake=Math.max(shake,e.shake||4);try{boom(.06)}catch(_){}}
+    else if(e.kind==='sensor'){camp.sensorUntil=camp.t+e.dur;shake=Math.max(shake,e.shake||2)}
+    else if(e.kind==='leak'){camp.leakUntil=camp.t+e.dur;camp.leakRate=e.rate}
+    else if(e.kind==='gust'){camp.gustUntil=camp.t+e.dur;camp.gustAx=e.ax*camp.dir;shake=Math.max(shake,3)}
+    else if(e.kind==='engine'){restoreThrust();camp.vtV=V;camp.vt0=V.thrust;V.thrust*=e.k;camp.engUntil=camp.t+e.dur;shake=Math.max(shake,5)}
+  });
+  if(camp.t<camp.leakUntil)ship.fuel=Math.max(0,ship.fuel-camp.leakRate*dt);
+  if(camp.t<camp.gustUntil&&!ship.contact)ship.vx+=camp.gustAx*dt;
+  if(camp.engUntil&&camp.t>=camp.engUntil){restoreThrust();camp.cm={txt:'SCHUB WIEDER NORMAL',t0:camp.t}}
+}
+
+// ---- Aufstieg und Docken: drei Tasten, verzeihend ----
+function moDrift(dt){const mo=camp.mo;mo.x+=mo.vx*dt;if(mo.x<mo.lo){mo.x=mo.lo;mo.vx=Math.abs(mo.vx)}else if(mo.x>mo.hi){mo.x=mo.hi;mo.vx=-Math.abs(mo.vx)}}
+function bounce(yy,txt){
+  camp.bounces++;camp.bcd=.8;ship.y=yy+V.top+3;ship.vy=Math.abs(ship.vy)*.4+30;ship.vx=camp.mo.vx+(camp.dx>=0?1:-1)*25;
+  toast('ABGEPRALLT: '+txt);shake=Math.max(shake,6);try{boom(.12)}catch(e){}
+}
+function lock(){camp.phase='locked';camp.lockT=0;camp.cm={txt:'ANDOCKEN: VERBINDUNG HERGESTELLT',t0:camp.t};shake=Math.max(shake,4);try{boom(.1)}catch(e){}}
+function finishDock(m){
+  const L=camp.landRes;let s=L.stars;if(camp.bounces>=1)s=Math.min(s,2);if(camp.bounces>=3)s=Math.min(s,1);
+  camp.phase='docked';state='landed';ship.thr=false;ship.th=0;
+  camp.res={ok:true,stars:s,fuel:L.fuel,d:L.d,t:camp.t,dock:true,bounces:camp.bounces};
+  commit(m,s,L.fuel);lives=LIVES0;msg='';gameOver=false;try{if(musicOn)musJingle()}catch(e){}
+}
+function ascentStep(m,dt,sv){
+  const mo=camp.mo;moDrift(dt);
+  let ax=0;
+  if(!ship.contact){
+    if(sv.l||sv.r){ax=(sv.r?1:0)-(sv.l?1:0);ship.vx+=ax*68*dt;ship.fuel=Math.max(0,ship.fuel-.45*dt)}
+    else ship.vx+=(mo.vx-ship.vx)*Math.min(1,dt*1.6);
+    ship.vx=clamp(ship.vx,mo.vx-150,mo.vx+150);
+  }
+  camp.tilt+=(ax*.16-camp.tilt)*Math.min(1,dt*6);ship.a=camp.tilt;
+  const ny=ship.y-V.top,tip=mo.y+52,dv=ny-tip;
+  if(dv>0){const vcap=28+dv*.26;if(-ship.vy>vcap)ship.vy+=(-vcap-ship.vy)*Math.min(1,dt*2.5)}   // Bremsautomatik: je näher, desto langsamer
+  camp.dv=dv;camp.dx=ship.x-mo.x;
+  if(camp.bcd>0)camp.bcd-=dt;
+  const adx=Math.abs(camp.dx),rvx=ship.vx-mo.vx;
+  if(ny<=tip&&camp.bcd<=0){
+    if(adx<=30){if(Math.abs(ship.vy)<=45&&Math.abs(rvx)<=35)lock();else bounce(tip,'ZU SCHNELL')}
+    else if(ny<=mo.y+34&&adx<=110)bounce(mo.y+34,'DANEBEN');
+  }
+  if(ship.fuel<=0&&ship.contact)camp.stuck+=dt;else camp.stuck=0;
+  if(camp.stuck>1.2)crash('Aufstieg gescheitert: kein Treibstoff mehr');
+}
 
 // ---------- Einhängen in das Spiel ----------
 const _reset=reset,_update=update,_land=land,_crash=crash,_next=next,_quit=quitGame,_hud=hud,_scr=drawScreens,_r3=render3D;
 reset=function(){
+  restoreThrust();camp.stamp++;camp.zn=null;camp.phase=null;
   _reset();
   if(camp.screen==='play')applyMission();
   else{camp.hz=null;camp.chute=null;buildHaz()}
@@ -2383,9 +2677,7 @@ next=function(){if(camp.screen==='play'){resultAction();return}_next()};
 quitGame=function(){if(camp.screen==='play'){toList(camp.idx);return}_quit()};
 land=function(pad){
   if(camp.screen!=='play'){_land(pad);return}
-  const mm=menuMode;menuMode=true;           // verhindert Punkte und Bestwert des normalen Spiels
-  try{_land(pad)}finally{menuMode=mm}
-  try{if(musicOn)musJingle()}catch(e){}
+  if(camp.phase)return;                       // beim Aufstieg ignoriert das Spiel die Ruhe-Erkennung
   const m=cur(),fr=ship.fuel/(ship.fuel0||100),d=pad.off?null:Math.abs(ship.x-(pad.x1+pad.x2)/2);
   let ok=true,why='',s=3;
   if(m.needPad&&pad.off){ok=false;why='Gelandet, aber das Zielfeld verfehlt'}
@@ -2393,12 +2685,23 @@ land=function(pad){
     if(m.medals.fuel){const [g1,s1]=m.medals.fuel;s=Math.min(s,fr>=g1?3:fr>=s1?2:1)}
     if(m.medals.prec&&d!=null){const [g1,s1]=m.medals.prec;s=Math.min(s,d<=g1?3:d<=s1?2:1)}
   }
+  if(ok&&m.ascent){                           // erst Bodenphase, dann Aufstieg
+    camp.landRes={stars:s,fuel:fr,d,t:camp.t};camp.phase='surface';camp.pt=0;
+    ship.vx=ship.vy=ship.w=0;ship.th=0;ship.thr=false;shake=3;try{boom(.2)}catch(e){}
+    try{dust(ship.x-V.fw,groundY(ship.x),110,130,16);dust(ship.x+V.fw,groundY(ship.x),110,130,16);dust(ship.x,groundY(ship.x),16,60,10,true)}catch(e){}
+    camp.cm={txt:'GELANDET. ZEIT FÜR DIE ARBEIT AM BODEN.',t0:camp.t};
+    return;
+  }
+  const mm=menuMode;menuMode=true;           // verhindert Punkte und Bestwert des normalen Spiels
+  try{_land(pad)}finally{menuMode=mm}
+  try{if(musicOn)musJingle()}catch(e){}
   camp.res={ok,why,stars:ok?s:0,fuel:fr,d,t:camp.t};
-  if(ok){const o=save[m.id]||{s:0};if(s>o.s)o.s=s;o.f=Math.max(o.f||0,Math.round(fr*100));save[m.id]=o;persist()}
+  if(ok)commit(m,s,fr);
   lives=LIVES0;msg='';gameOver=false;
 };
 crash=function(why){
   if(camp.screen!=='play'){_crash(why);return}
+  restoreThrust();
   _crash(why);
   camp.res={ok:false,crash:true,why,stars:0};
   lives=LIVES0;msg='';gameOver=false;
@@ -2408,42 +2711,76 @@ update=function(dt){
   const m=cur();
   if(state==='flying'){
     camp.t+=dt;
-    if(m.alarms)m.alarms.forEach((tt,k)=>{if(camp.t>=tt&&!camp.alarmDone[k]){camp.alarmDone[k]=1;toast('PROGRAMMALARM 1202');shake=Math.max(shake,5)}});
-    if(m.timeLimit&&camp.t>=m.timeLimit){crash('Strahlung: Elektronik ausgefallen');return}
-    if(camp.chute==='armed'){
-      const alt=groundY(ship.x)-ship.y-V.fh;
-      if(alt<=m.chute.alt){camp.chute='open';toast('FALLSCHIRM GEÖFFNET');shake=Math.max(shake,5);try{boom(.1)}catch(e){}}
+    if(!camp.phase){
+      runEvents(m,dt);
+      if(m.timeLimit&&camp.t>=m.timeLimit){crash('Strahlung: Elektronik ausgefallen');return}
+      if(camp.chute==='armed'){
+        const alt=groundY(ship.x)-ship.y-V.fh;
+        if(alt<=m.chute.alt){camp.chute='open';camp.cm={txt:'FALLSCHIRM GEÖFFNET',t0:camp.t};shake=Math.max(shake,5);try{boom(.1)}catch(e){}}
+      }
+      if(camp.chute==='open'){
+        const k=m.chute.kD;
+        ship.vx+=(-k*ship.vx+m.chute.wind*camp.dir)*dt;
+        ship.vy+=(-k*ship.vy)*dt;
+      }
+      if(m.belly&&Math.abs(ship.a)>.8&&!ship.contact){       // Luftbremse im Bauchflug
+        ship.vx-=m.belly.kD*ship.vx*dt;ship.vy-=m.belly.kD*ship.vy*dt*.9;camp.belly=true;
+      }else camp.belly=false;
     }
-    if(camp.chute==='open'){
-      const k=m.chute.kD;
-      ship.vx+=(-k*ship.vx+m.chute.wind*camp.dir)*dt;
-      ship.vy+=(-k*ship.vy)*dt;
-    }
-    if(m.belly&&Math.abs(ship.a)>.8&&!ship.contact){       // Luftbremse im Bauchflug
-      ship.vx-=m.belly.kD*ship.vx*dt;ship.vy-=m.belly.kD*ship.vy*dt*.9;camp.belly=true;
-    }else camp.belly=false;
   }
   if(camp.det){camp.det.t+=dt;camp.det.x+=camp.det.vx*dt;camp.det.vy+=(-camp.det.vy*.8)*dt;camp.det.y+=camp.det.vy*dt-60*dt}
-  let sv=null;
-  if(camp.chute==='open'&&state==='flying'){sv={u:keys.ArrowUp,l:keys.ArrowLeft,r:keys.ArrowRight};keys.ArrowUp=keys.ArrowLeft=keys.ArrowRight=false}
+  let sv=null,g0=GRAV;
+  if(state==='flying'){
+    if(camp.chute==='open'||camp.phase==='surface'||camp.phase==='locked'){sv={u:keys.ArrowUp,l:keys.ArrowLeft,r:keys.ArrowRight};keys.ArrowUp=keys.ArrowLeft=keys.ArrowRight=false}
+    else if(camp.phase==='ascent'){sv={u:keys.ArrowUp,l:keys.ArrowLeft,r:keys.ArrowRight};keys.ArrowLeft=keys.ArrowRight=false;ship.a=0;ship.w=0;GRAV=B.G*m.ascent.gk}
+    if(!camp.phase&&!m.chute&&!m.belly){            // langer Bahnabstieg: oben sinkt das Schiff langsam, unten gilt die volle Schwerkraft
+      const alt=groundY(ship.x)-ship.y-V.fh;
+      GRAV=B.G*(.3+.7*smooth(clamp((850-alt)/580,0,1)));
+    }
+  }
   _update(dt);
+  GRAV=g0;
   if(sv){keys.ArrowUp=sv.u;keys.ArrowLeft=sv.l;keys.ArrowRight=sv.r}
   if(state==='flying'){
     if(camp.chute==='open'){ship.a+=(0-ship.a)*Math.min(1,dt*2.5);ship.w*=Math.pow(.05,dt)}
-    if(camp.hz&&ship.contact&&ship.x+V.fw>camp.hz[0]&&ship.x-V.fw<camp.hz[1])crash(m.hazCrash||'Hindernisfeld getroffen');
+    const Z=camp.zn;
+    if(Z&&Z.stamp===camp.stamp&&!camp.phase){
+      if(Z.kind==='lake'||Z.kind==='lava'){if(ship.x>Z.x1-8&&ship.x<Z.x2+8&&ship.y+V.fh>=Z.surf+2&&groundY(ship.x)>Z.surf+4)crash(m.hazCrash||'Versunken')}
+      else if(Z.kind==='crater'){if(ship.contact&&Math.abs(ship.x-Z.c)<Z.R*.95)crash(m.hazCrash||'Krater')}
+      else{                                   // Felsen und Eiszacken ragen aus dem Boden: Berührung gilt schon knapp darüber
+        const hO=Z.kind==='spikes'?40:20,inside=ship.x+V.fw*.8>Z.x1&&ship.x-V.fw*.8<Z.x2;
+        if(inside&&(ship.contact||groundY(ship.x)-(ship.y+V.fh)<hO))crash(m.hazCrash||'Hindernisfeld getroffen');
+      }
+    }
+    if(camp.phase==='surface'){
+      ship.vx=ship.vy=ship.w=0;camp.pt+=dt;
+      if(camp.pt>=m.ascent.wait){camp.phase='ascent';if(!m.ascent.shared)ship.fuel=ship.fuel0=m.ascent.fuel;camp.cm={txt:m.ascent.shared?'AUFSTIEG: NUR NOCH DER RESTVORRAT AUS DEM GEMEINSAMEN TANK':'AUFSTIEG: SCHUB ZUM MUTTERSCHIFF',t0:camp.t};try{boom(.1)}catch(e){}}
+    }else if(camp.phase==='ascent')ascentStep(m,dt,sv);
+    else if(camp.phase==='locked'){
+      moDrift(dt);camp.lockT+=dt;
+      const mo=camp.mo;ship.x=mo.x;ship.y=mo.y+52+V.top;ship.vx=ship.vy=ship.w=0;ship.a=0;ship.th=0;ship.thr=false;
+      if(camp.lockT>1.2)finishDock(m);
+    }
   }
-  // Kamera folgt dem Fahrzeug auch weit oben
+  // Kamera: weit oben schräg von oben herauszoomen (Übersicht), sobald der Boden im Bild ist wieder der normale Modus
   if(state==='flying'||state==='landed'){
-    const alt=groundY(ship.x)-ship.y-V.fh;
-    if(alt>600)cam.z=Math.min(cam.z,.72);
-    const vh=H/cam.z,want=ship.y+.04*vh;if(want<cam.y)cam.y=want;
+    const gy=groundY(ship.x),alt=gy-ship.y-V.fh;
+    const f=smooth(clamp((alt-420)/520,0,1));
+    if(f>0){
+      let zo=clamp(H*.8/(alt+280),.26,1),tyo=(ship.y+gy)/2,el=.72;
+      if(camp.mo&&(camp.phase==='ascent'||camp.phase==='locked')){
+        const dvAbs=Math.abs(ship.y-camp.mo.y),fd=smooth(clamp((1100-dvAbs)/700,0,1));
+        zo=zo*(1-fd)+clamp(H*.72/(dvAbs+320),.3,.9)*fd;tyo=tyo*(1-fd)+((ship.y+camp.mo.y)/2)*fd;el=el*(1-fd)+.22*fd;
+      }
+      cam.z=Math.min(cam.z,1+(zo-1)*f);cam.y=cam.y*(1-f)+tyo*f;camEl=camEl*(1-f)+el*f;
+    }
   }
 };
 render3D=function(now){upd3D(now);_r3(now)};
 
 // ---------- Anzeige ----------
 const MONOF='ui-monospace,Menlo,Consolas,monospace';
-const _ft=g.fillText.bind(g);
+const _ft=g.fillText.bind(g);let hv=false;
 g.fillText=function(t,x,y,mw){
   if(typeof t==='string'){
     if(camp.screen===null&&menuMode&&t==='◀ START')t='◀ ENDLOSSPIEL';
@@ -2455,11 +2792,13 @@ g.fillText=function(t,x,y,mw){
       else if(t===V.name)t=m.vehLabel;
       else if(t.startsWith('Landung:'))t=t.replace(/\s*·\s*Pads ab x3: \+1 Leben/,'');
       else if(t.includes('+LEBEN'))t=t.replace(' +LEBEN','');
+      else if(t==='HÖHE')hv=true;
+      else if(hv){hv=false;if(camp.sensorUntil>camp.t&&/ m$/.test(t))t='--- m'}
     }
   }
   return mw==null?_ft(t,x,y):_ft(t,x,y,mw);
 };
-function wrap(t,maxW,font){t=t.replace(/ %/g,'\u00a0%');g.font=font;const w=t.split(' '),L=[];let c='';for(const x of w){const tt=c?c+' '+x:x;if(g.measureText(tt).width>maxW&&c){L.push(c);c=x}else c=tt}if(c)L.push(c);return L}
+function wrap(t,maxW,font){t=t.replace(/ %/g,' %');g.font=font;const w=t.split(' '),L=[];let c='';for(const x of w){const tt=c?c+' '+x:x;if(g.measureText(tt).width>maxW&&c){L.push(c);c=x}else c=tt}if(c)L.push(c);return L}
 function starRow(x,y,n,sz,al){g.save();g.font='bold '+sz+'px '+MONOF;g.textAlign=al||'left';g.fillStyle=n?'#ffd37a':'#5a6578';g.shadowColor=n?'#ff9b3a':'transparent';g.shadowBlur=n?10:0;
   g.fillText('★'.repeat(n)+'☆'.repeat(3-n),x,y);g.restore()}
 function panel(x,y,w,h,a){g.fillStyle='rgba(6,10,16,'+(a||.88)+')';rrect(x,y,w,h,12);g.fill();g.strokeStyle='rgba(89,195,255,.45)';g.lineWidth=1.5;g.stroke()}
@@ -2515,20 +2854,20 @@ function drawList(now){
   panel(20,18,560,H-36,.9);
   g.textAlign='left';
   const tg=g.createLinearGradient(0,40,0,86);tg.addColorStop(0,'#fff4c2');tg.addColorStop(.55,'#ffcf5a');tg.addColorStop(1,'#ff8a3d');
-  g.font='bold 46px '+MONOF;g.fillStyle=tg;g.shadowColor='#ff8a3d';g.shadowBlur=16;_ft('KAMPAGNE',44,76);g.shadowBlur=0;
-  g.font='bold 15px '+MONOF;g.fillStyle='#8fc2ff';_ft('ECHTE LANDUNGEN UND ZUKUNFT DER RAUMFAHRT',46,102);
-  const rowY=i=>124+i*62+(i>=4?32:0);
+  g.font='bold 46px '+MONOF;g.fillStyle=tg;g.shadowColor='#ff8a3d';g.shadowBlur=16;_ft('KAMPAGNE',44,68);g.shadowBlur=0;
+  g.font='bold 14px '+MONOF;g.fillStyle='#8fc2ff';_ft('ECHTE LANDUNGEN UND ZUKUNFT DER RAUMFAHRT',46,90);
+  const rowY=ROWY;
   g.font='bold 12px '+MONOF;g.fillStyle='#ffd37a';_ft('GESCHICHTE',46,rowY(0)-6);
-  g.fillStyle='#7fd0ff';_ft('ZUKUNFT: GEPLANT UND DENKBAR',46,rowY(4)-6);
+  g.fillStyle='#7fd0ff';_ft('ZUKUNFT: GEPLANT UND DENKBAR',46,rowY(FUT)-6);
   MISSIONS.forEach((m,i)=>{
     const y=rowY(i),on=i===camp.sel,un=unlocked(i);
-    g.fillStyle=on?'rgba(89,195,255,.18)':'rgba(255,255,255,.04)';rrect(34,y,528,54,9);g.fill();
+    g.fillStyle=on?'rgba(89,195,255,.18)':'rgba(255,255,255,.04)';rrect(34,y,528,ROWH,8);g.fill();
     if(on){g.strokeStyle='#59c3ff';g.lineWidth=2;g.stroke()}
-    g.textAlign='left';g.font='bold 14px '+MONOF;g.fillStyle=un?(m.future?'#7fd0ff':'#ffd37a'):'#5a6578';_ft(String(m.year),50,y+22);
-    g.fillStyle=un?(on?'#fff':'#dfe9ff'):'#5a6578';fitText(m.name,128,y+25,250,22,true);
-    g.font='13px '+MONOF;g.fillStyle=un?'#9fb4cc':'#46505f';
-    if(un){fitText(m.title,128,y+45,300,13);starRow(548,y+38,stars(m.id),24,'right')}
-    else{_ft('gesperrt',128,y+45)}
+    g.textAlign='left';g.font='bold 13px '+MONOF;g.fillStyle=un?(m.future?'#7fd0ff':'#ffd37a'):'#5a6578';_ft(String(m.year),48,y+23);
+    g.fillStyle=un?(on?'#fff':'#dfe9ff'):'#5a6578';fitText(m.name,126,y+18,250,18,true);
+    g.font='12px '+MONOF;g.fillStyle=un?'#9fb4cc':'#46505f';
+    if(un){fitText(m.title,126,y+33,330,12);starRow(552,y+27,stars(m.id),20,'right')}
+    else{_ft('gesperrt',126,y+33)}
   });
   g.textAlign='left';g.font='13px '+MONOF;g.fillStyle='rgba(200,215,240,.75)';
   _ft('↑ ↓ wählen    Leertaste: starten    ESC: zurück',46,H-36);
@@ -2558,6 +2897,83 @@ function drawKampBtn(now){
   keycap(44,548,70,26,touchActive?'TIPP':'K',{down:!!(keys.k||keys.K),glow:blink?'#59c3ff':null,fs:14});
   g.font='bold 17px '+MONOF;g.textAlign='left';g.fillStyle='#8fc2ff';g.shadowColor='#59c3ff';g.shadowBlur=8;_ft('KAMPAGNE: ECHTE LANDUNGEN',126,567);g.restore();
 }
+// ---- Anzeigen für Phasen, Ereignisse, Bodenphase und Docken ----
+function phaseInfo(m){
+  const names=m.chute?['EINTRITT','FALLSCHIRM','BREMSEN','LANDUNG']:m.belly?['BAUCHFLUG','ÜBERSCHLAG','BREMSEN','LANDUNG']:['ANFLUG','ABSTIEG','ENDANFLUG','LANDUNG'];
+  const alt=groundY(ship.x)-ship.y-V.fh,cx=(camp.pad.x1+camp.pad.x2)/2,dx=Math.abs(cx-ship.x);
+  let i;
+  if(m.chute)i=camp.chute==='armed'?0:camp.chute==='open'?1:(alt>150?2:3);
+  else if(m.belly)i=camp.belly?(Math.abs(ship.a)<1.1?1:0):(alt>150?2:3);
+  else i=(dx>500&&alt>350)?0:alt>200?1:alt>70?2:3;
+  if(m.ascent){
+    names.push('BODEN','AUFSTIEG','DOCKEN');
+    if(camp.phase==='surface')i=4;else if(camp.phase==='ascent')i=camp.dv<450?6:5;else if(camp.phase==='locked'||camp.phase==='docked')i=6;
+  }else if(state==='landed')i=names.length-1;
+  return {names,i};
+}
+function drawStepper(m,now){
+  const {names,i}=phaseInfo(m),n=names.length,pw=Math.min(720,n*112),w=pw/n,x0=W/2-pw/2,y=146;
+  g.save();g.textAlign='center';g.font='bold 11px '+MONOF;
+  names.forEach((nm,k)=>{
+    const x=x0+k*w;
+    g.fillStyle=k===i?'rgba(255,211,122,.95)':k<i?'rgba(60,140,100,.9)':'rgba(6,10,16,.9)';rrect(x+2,y,w-4,20,5);g.fill();
+    g.strokeStyle=k===i?'#ffd37a':k<i?'#6dffa8':'rgba(120,200,255,.3)';g.lineWidth=1;g.stroke();
+    g.fillStyle=k===i?'#1b1405':k<i?'#d9ffe9':'#7f8ba8';_ft(nm,x+w/2,y+14);
+  });
+  g.restore();
+}
+function drawStatus(m,now,blink){
+  const a=[];
+  if(camp.sensorUntil>camp.t)a.push('HÖHENMESSER AUS '+Math.ceil(camp.sensorUntil-camp.t)+' s');
+  if(camp.t<camp.leakUntil)a.push('TREIBSTOFFLECK');
+  if(camp.engUntil&&camp.t<camp.engUntil)a.push('SCHUB REDUZIERT '+Math.ceil(camp.engUntil-camp.t)+' s');
+  if(camp.t<camp.gustUntil)a.push('WINDBÖE');
+  if(!a.length||state!=='flying'||camp.phase)return;
+  g.save();g.textAlign='center';g.font='bold 18px '+MONOF;g.fillStyle=blink?'#ff6b5e':'#ffb0a8';g.shadowColor='#000';g.shadowBlur=6;
+  _ft('⚠ '+a.join('  ·  '),W/2,196);g.restore();
+}
+function drawComm(m,now){
+  const c=camp.cm;if(!c||state==='landed'||state==='crashed')return;
+  const age=camp.t-c.t0,dur=4.6;if(age<0||age>dur)return;
+  const al=Math.min(1,age*3,(dur-age)*2);
+  g.save();g.globalAlpha=al;g.font='bold 17px '+MONOF;
+  const L=wrap(c.txt,760,'bold 17px '+MONOF),h=26+L.length*24,y=H-122-h+30;
+  g.fillStyle=c.warn?'rgba(70,12,10,.9)':'rgba(6,14,26,.9)';rrect(W/2-400,y,800,h,9);g.fill();
+  g.strokeStyle=c.warn?'#ff6b5e':'rgba(120,200,255,.6)';g.lineWidth=1.5;g.stroke();
+  g.textAlign='center';g.font='bold 11px '+MONOF;g.fillStyle=c.warn?'#ff9a8c':'#8fc2ff';_ft(c.warn?'WARNUNG':'FUNK',W/2,y+17);
+  g.font='bold 17px '+MONOF;g.fillStyle='#fff';L.forEach((l,k)=>_ft(l,W/2,y+38+k*24));
+  g.restore();
+}
+function drawSurface(m,now,blink){
+  const A=m.ascent,left=Math.max(0,A.wait-camp.pt),px=W/2-300,py=196,pw=600,ph=176;
+  g.save();g.textAlign='center';
+  g.fillStyle='rgba(6,10,16,.88)';rrect(px,py,pw,ph,10);g.fill();g.strokeStyle='rgba(109,255,168,.5)';g.lineWidth=1.5;g.stroke();
+  g.fillStyle='#6dffa8';g.font='bold 14px '+MONOF;_ft('BODENPHASE · '+A.target+' WARTET IM ORBIT',W/2,py+26);
+  g.textAlign='left';g.font='16px '+MONOF;
+  A.surf.forEach((t,k)=>{const done=camp.pt>(k+.6)*A.wait/A.surf.length;g.fillStyle=done?'#dfe9ff':'#5a6578';_ft((done?'✔  ':'○  ')+t,px+40,py+60+k*26)});
+  g.fillStyle='rgba(120,200,255,.2)';g.fillRect(px+30,py+ph-44,pw-60,6);g.fillStyle='#59c3ff';g.fillRect(px+30,py+ph-44,(pw-60)*Math.min(1,camp.pt/A.wait),6);
+  g.textAlign='center';g.font='bold 16px '+MONOF;g.fillStyle=blink?'#ffd37a':'#fff';
+  _ft(touchActive?'TIPPEN: SOFORT STARTEN':`LEERTASTE: SOFORT STARTEN · AUFSTIEG IN ${Math.ceil(left)} s`,W/2,py+ph-16);
+  g.restore();
+}
+function drawDock(m,now,blink){
+  const A=m.ascent,mo=camp.mo;if(!mo)return;
+  const x0=W-342,y0=206,w=324,h=196,dvm=Math.max(0,camp.dv)/10,dxm=camp.dx/10,rv=Math.abs(ship.vy)/10,rl=(ship.vx-mo.vx)/10;
+  const okv=rv<=4.5,okl=Math.abs(rl)<=3.5,okx=Math.abs(dxm)<=3;
+  g.save();g.fillStyle='rgba(6,10,16,.78)';rrect(x0,y0,w,h,8);g.fill();g.strokeStyle='rgba(120,200,255,.35)';g.lineWidth=1;g.stroke();
+  g.textAlign='left';g.font='bold 14px '+MONOF;g.fillStyle='#ffd37a';_ft('DOCKEN · '+A.target,x0+14,y0+24);
+  const row=(k,lab,val,col)=>{const y=y0+52+k*26;g.font='13px '+MONOF;g.fillStyle='#7f8ba8';g.textAlign='left';_ft(lab,x0+14,y);g.font='bold 15px '+MONOF;g.fillStyle=col;g.textAlign='right';_ft(val,x0+w-14,y)};
+  row(0,'ABSTAND',(camp.dv>0?'▲ ':'')+dvm.toFixed(0)+' m','#dfe9ff');
+  row(1,'VERSATZ',(dxm>0.5?'◀ ':dxm<-0.5?'▶ ':'')+Math.abs(dxm).toFixed(1)+' m',okx?'#6dffa8':'#ffd37a');
+  row(2,'STEIGEN',rv.toFixed(1)+' m/s',okv?'#6dffa8':'#ff9a8c');
+  row(3,'SEITLICH',Math.abs(rl).toFixed(1)+' m/s',okl?'#6dffa8':'#ff9a8c');
+  g.textAlign='center';g.font='11px '+MONOF;g.fillStyle='#9fb4cc';
+  _ft('Grün: sanft genug. Ziel ist der grüne Ring.',x0+w/2,y0+h-40);
+  _ft('↑ Schub · ←/→ seitlich · Rest automatisch',x0+w/2,y0+h-20);
+  g.restore();
+  if(camp.phase==='ascent'&&camp.dv>900){g.save();g.textAlign='center';g.font='bold 20px '+MONOF;g.fillStyle=blink?'#6dffa8':'#bfffd9';g.shadowColor='#000';g.shadowBlur=6;
+    _ft(touchActive?'SCHUB HALTEN: ZUM MUTTERSCHIFF':'↑ GEDRÜCKT HALTEN: ZUM MUTTERSCHIFF',W/2,236);g.restore()}
+}
 drawScreens=function(now){
   if(camp.screen==='list'){drawList(now);return}
   _scr(now);drawKampBtn(now);
@@ -2575,9 +2991,10 @@ hud=function(now){
   g.fillStyle='#9fb4cc';g.font='13px '+MONOF;fitText(m.vehLabel,W/2,py+116,pw-36,13);
   g.fillStyle='rgba(6,10,16,.97)';rrect(18,244,262,34,8);g.fill();
   g.textAlign='left';g.fillStyle='#7f8ba8';g.font='13px '+MONOF;_ft('VERSUCHE',32,266);g.fillStyle='#6dffa8';g.textAlign='right';_ft('unbegrenzt',266,266);
+  drawStepper(m,now);
   g.textAlign='center';
   g.shadowColor='#000';g.shadowBlur=6;
-  if(state==='flying'&&camp.chute){
+  if(state==='flying'&&!camp.phase&&camp.chute){
     if(camp.chute==='armed'){g.font='bold 20px '+MONOF;g.fillStyle='#ffd37a';_ft(`FALLSCHIRM ÖFFNET AUF ${Math.round(m.chute.alt/10)} m`,W/2,236)}
     else if(camp.chute==='open'){
       g.font='bold 24px '+MONOF;g.fillStyle=blink?'#6dffa8':'#bfffd9';_ft('FALLSCHIRM OFFEN',W/2,236);
@@ -2585,23 +3002,27 @@ hud=function(now){
       if(touchActive){g.shadowBlur=0;g.fillStyle='rgba(255,211,122,.18)';g.strokeStyle='#ffd37a';g.lineWidth=3;g.beginPath();g.arc(640,690,62,0,7);g.fill();g.stroke();g.fillStyle='#ffd37a';g.font='bold 16px '+MONOF;_ft('ABWERFEN',640,696)}
     }
   }
-  if(state==='flying'&&m.belly){
+  if(state==='flying'&&!camp.phase&&m.belly){
     g.font='bold 22px '+MONOF;
     if(camp.belly){g.fillStyle=blink?'#6dffa8':'#bfffd9';_ft('LUFTBREMSE · BAUCH VORAN',W/2,236);g.font='bold 16px '+MONOF;g.fillStyle='#ffd37a';_ft('Dreh das Schiff senkrecht und zünde: Neigung unter 45°',W/2,262)}
     else{g.fillStyle='#ffd37a';_ft('SENKRECHT: JETZT BREMSEN',W/2,236)}
   }
-  if(state==='flying'&&camp.hz){
+  if(state==='flying'&&!camp.phase&&camp.hz){
     const c=(camp.hz[0]+camp.hz[1])/2,d=Math.abs(c-ship.x),y0=camp.chute||m.belly?292:236;
     g.font='bold 20px '+MONOF;g.fillStyle=blink?'#ff6b5e':'#ffb0a8';
     if(ship.x+V.fw>camp.hz[0]-80&&ship.x-V.fw<camp.hz[1]+80)_ft('⚠ '+(m.hazName||'HINDERNIS'),W/2,y0);
     else _ft(`${m.hazName||'HINDERNIS'} ${(d/10).toFixed(0)} m ${c>ship.x?'▶':'◀'}`,W/2,y0);
   }
-  if(state==='flying'&&m.timeLimit){
+  if(state==='flying'&&!camp.phase&&m.timeLimit){
     const left=Math.max(0,m.timeLimit-camp.t),low=left<15;
     g.font='bold 22px '+MONOF;g.fillStyle=low&&blink?'#ff6b5e':low?'#ffb0a8':'#ffd37a';_ft(`☢ STRAHLUNG: NOCH ${Math.ceil(left)} s`,W/2,camp.hz?320:264);
   }
   g.shadowBlur=0;
-  if(state==='flying'&&camp.t<7){
+  drawStatus(m,now,blink);
+  drawComm(m,now);
+  if(camp.phase==='surface')drawSurface(m,now,blink);
+  if(camp.phase==='ascent'||camp.phase==='locked')drawDock(m,now,blink);
+  if(state==='flying'&&camp.t<7&&!camp.phase){
     const a=Math.min(1,(7-camp.t)*1.2,camp.t*3);g.globalAlpha=a;
     g.fillStyle='rgba(6,10,16,.72)';rrect(W/2-420,H-222,840,98,10);g.fill();
     g.fillStyle='#6dffa8';g.font='bold 14px '+MONOF;_ft('AUFTRAG',W/2,H-196);
@@ -2610,16 +3031,17 @@ hud=function(now){
   if((state==='landed'||state==='crashed')&&camp.res){
     const r=camp.res,ok=r.ok;
     g.fillStyle='rgba(4,8,14,.55)';g.fillRect(0,0,W,H);
-    const cw=800,ch=ok?(m.future?500:440):(r.crash?290:330),cx0=W/2-cw/2,cy0=ok?Math.max(40,(H-ch)/2):210;
+    const cw=800,ch=ok?(m.future?520:460):(r.crash?290:330),cx0=W/2-cw/2,cy0=ok?Math.max(40,(H-ch)/2):210;
     panel(cx0,cy0,cw,ch,.95);
     g.textAlign='center';g.shadowColor='#000';g.shadowBlur=8;
     if(ok){
-      g.fillStyle='#6dffa8';g.font='bold 40px '+MONOF;_ft('GELANDET',W/2,cy0+62);
+      g.fillStyle='#6dffa8';g.font='bold 40px '+MONOF;_ft(r.dock?'GEDOCKT':'GELANDET',W/2,cy0+62);
       g.fillStyle='#fff';g.font='bold 22px '+MONOF;_ft(`${m.name} · ${m.year}`,W/2,cy0+96);
       starRow(W/2,cy0+160,r.stars,64,'center');
       g.shadowBlur=0;g.fillStyle='#9fb4cc';g.font='16px '+MONOF;
-      const st=[`Treibstoff übrig: ${Math.round(r.fuel*100)} %`,`Zeit: ${fmt(r.t)}`];if(r.d!=null&&m.medals.prec)st.push(`Abstand zur Mitte: ${(r.d/10).toFixed(1)} m`);
-      _ft(st.join('    ·    '),W/2,cy0+198);
+      const st=[`Treibstoff bei Landung: ${Math.round(r.fuel*100)} %`,`Zeit: ${fmt(r.t)}`];if(r.d!=null&&m.medals.prec)st.push(`Abstand zur Mitte: ${(r.d/10).toFixed(1)} m`);
+      if(r.dock)st.push(r.bounces?`Docken: ${r.bounces} Abprall${r.bounces>1?'e':''}`:'Docken: sauber');
+      fitText(st.join('   ·   '),W/2,cy0+198,760,16);
       let y=cy0+240;
       if(m.future){g.font='bold 13px '+MONOF;g.fillStyle='#7fd0ff';_ft('AUSBLICK · '+m.future.toUpperCase(),W/2,y-4);y+=18}
       for(const p of m.hist){for(const l of wrap(p,730,'15px '+MONOF)){g.font='15px '+MONOF;g.fillStyle='#dfe9ff';_ft(l,W/2,y);y+=22}y+=6}
@@ -2648,6 +3070,7 @@ addEventListener('keydown',e=>{
   }
   if(camp.screen===null&&menuMode&&state==='flying'&&(k==='k'||k==='K')&&!paused){stop();try{initAudio()}catch(_){}openList();return}
   if(camp.screen==='play'&&!menuMode){
+    if((k===' '||k==='Enter')&&state==='flying'&&!paused&&camp.phase==='surface'){stop();if(!e.repeat)camp.pt=cur().ascent.wait;return}
     if(k===' '&&state==='flying'&&!paused&&camp.chute==='open'){stop();if(!e.repeat)jettison();return}
     if((k===' '||k==='Enter')&&(state==='landed'||state==='crashed')&&!paused){stop();if(!e.repeat)resultAction();return}
     if((k==='r'||k==='R')&&!paused&&!e.repeat){stop();camp.res=null;startMission(camp.idx);return}
@@ -2657,13 +3080,14 @@ hudEl.addEventListener('pointerdown',e=>{
   const [x,y]=cpos(e),stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
   if(camp.screen==='list'){
     stop();try{initAudio()}catch(_){}
-    for(let i=0;i<MISSIONS.length;i++){const yy=124+i*62+(i>=4?32:0);if(x>=34&&x<=562&&y>=yy&&y<=yy+54){if(camp.sel===i)startMission(i);else camp.sel=i;return}}
+    for(let i=0;i<MISSIONS.length;i++){const yy=ROWY(i);if(x>=34&&x<=562&&y>=yy&&y<=yy+ROWH){if(camp.sel===i)startMission(i);else camp.sel=i;return}}
     if(x>604&&y>H-70)startMission(camp.sel);
     else if(x<580&&y>H-60)camp.screen=null;
     return;
   }
   if(camp.screen===null&&menuMode&&state==='flying'&&x>=44&&x<=400&&y>=546&&y<=576){stop();try{initAudio()}catch(_){}openList();return}
   if(camp.screen==='play'&&!menuMode&&!paused){
+    if(state==='flying'&&camp.phase==='surface'){stop();camp.pt=cur().ascent.wait;return}
     if(state==='flying'&&camp.chute==='open'&&Math.hypot(x-640,y-690)<90){stop();jettison();return}
     if(state==='landed'||state==='crashed'){stop();resultAction()}
   }
@@ -2678,7 +3102,6 @@ setTimeout(()=>{
 },400);
 window.__camp=camp;
 })();
-
 </script>
 <script>
 // PLANETFALL Hi-Res: Render- und HUD-Auflösung folgen der echten Anzeigegröße (große und hochauflösende Bildschirme)
@@ -2710,6 +3133,59 @@ addEventListener('resize',refit);
 if(window.visualViewport)visualViewport.addEventListener('resize',refit);
 sizeHud();applyQ();
 window.__hires=()=>({S,qs,hud:[document.getElementById('hud').width,document.getElementById('hud').height],gl:[document.getElementById('gl').width,document.getElementById('gl').height]});
+})();
+</script>
+<script>
+// Bestenliste: scrollbar, und es wird nichts mehr abgeschnitten (bis 100 Einträge lokal)
+(function(){
+'use strict';
+const KEEP=100;
+cleanLB=function(a){return Array.isArray(a)?a.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s)&&Number.isFinite(r.l)).map(r=>({n:r.n,s:r.s,l:r.l,t:Number.isFinite(r.t)?r.t:0})).sort((x,y)=>y.s-x.s).slice(0,KEEP):null};
+submitName=function(){
+  const n=(nameBuf.replace(/[^A-ZÄÖÜ0-9 .\-_]/g,'').trim()||'SPIELER').slice(0,10),e={n,s:score,l:level,t:Date.now()};
+  lb.push(e);lb.sort((a,b)=>b.s-a.s);lb=lb.slice(0,KEEP);lbHL=lb.indexOf(e);saveLB();postLB(e);state='board';
+};
+const ROWS=10,MONO='ui-monospace,Menlo,Consolas,monospace';
+let off=0,lastHL=-2,lastLen=0;
+const maxOff=()=>Math.max(0,lb.length-ROWS);
+const setOff=v=>{off=Math.max(0,Math.min(maxOff(),Math.round(v)))};
+drawLB=function(x,y,hl,now,nar){
+  const o1=nar?130:190,o2=nar?115:170,o3=nar?70:130,o4=nar?140:195,sp=nar?27:30;
+  if(hl!==lastHL){lastHL=hl;if(hl>=0)setOff(hl-ROWS+3)}      // neuer Eintrag: ins Bild scrollen
+  if(!menuMode&&state!=='board')off=0;
+  setOff(off);
+  g.textAlign='center';g.fillStyle='#ffd37a';g.font='bold 24px '+MONO;g.fillText('BESTENLISTE',x,y);
+  g.font='12px '+MONO;g.fillStyle=lbOnline===false?'#ff9a6b':'#6dffa8';
+  g.fillText((lbOnline===false?'offline · nur lokal gespeichert':lbOnline?'● online · alle Spieler':'… lädt')+(lb.length>ROWS?`  ·  ${lb.length} Einträge`:''),x,y+17);
+  g.font='19px '+MONO;
+  for(let r=0;r<ROWS;r++){
+    const i=off+r,e=lb[i],yy=y+38+r*sp;
+    const hot=i===hl&&Math.floor(now/300)%2;
+    g.fillStyle=hot?'#6dffa8':i===0?'#ffd24a':i===1?'#dfe3ee':i===2?'#e0a070':'#8fa0c4';
+    g.textAlign='right';g.fillText(String(i+1).padStart(2,' ')+'.',x-o1,yy);
+    g.textAlign='left';g.fillText(e?e.n:'---',x-o2,yy);
+    g.textAlign='right';g.fillText(e?String(e.s):'',x+o3,yy);
+    g.fillStyle=hot?'#6dffa8':'#5f6f94';g.fillText(e?'St.'+e.l:'',x+o4,yy);
+    if(e&&e.t){g.font='12px '+MONO;g.textAlign='left';g.fillStyle=hot?'#6dffa8':'#4f6085';g.fillText(fmtT(e.t),x+o4+14,yy);g.font='19px '+MONO}
+  }
+  if(lb.length>ROWS){          // Rollbalken und Hinweis
+    const bx=x+o4+(nar?112:122),top=y+20,h=ROWS*sp,th=Math.max(24,h*ROWS/lb.length),ty=top+(h-th)*(off/maxOff());
+    g.fillStyle='rgba(120,200,255,.15)';g.fillRect(bx,top,5,h);g.fillStyle='rgba(120,200,255,.7)';g.fillRect(bx,ty,5,th);
+    g.textAlign='center';g.font='12px '+MONO;g.fillStyle='#7f8ba8';g.fillText('▲▼  scrollen (Mausrad oder Pfeiltasten)',x,y+42+ROWS*sp);
+  }
+};
+addEventListener('wheel',e=>{
+  if(!(menuMode||state==='board')||lb.length<=ROWS)return;
+  if(typeof camp!=='undefined'&&camp.screen==='list')return;
+  setOff(off+(e.deltaY>0?1:-1)*(Math.abs(e.deltaY)>60?2:1));e.preventDefault();
+},{passive:false});
+addEventListener('keydown',e=>{
+  if(state!=='board'||lb.length<=ROWS)return;
+  const k=e.key,m={ArrowUp:-1,ArrowDown:1,PageUp:-ROWS,PageDown:ROWS}[k];
+  if(k==='Home'){setOff(0)}else if(k==='End'){setOff(maxOff())}else if(m)setOff(off+m);else return;
+  e.preventDefault();e.stopImmediatePropagation();
+},true);
+window.__lbScroll=()=>({off,len:lb.length});
 })();
 </script>
 </body>
