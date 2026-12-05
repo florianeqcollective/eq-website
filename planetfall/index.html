@@ -1234,6 +1234,48 @@ function syncTouch(){let L=false,R=false,U=false;for(const v of tps.values()){if
   document.addEventListener('gesturestart',e=>e.preventDefault());
 })();
 const IOSB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
+
+// ===== Gamepad (Xbox/PlayStation/Switch-Controller über die Gamepad-API) =====
+const PAD={on:false,held:{},aFree:true,ent:{u:false,d:false,l:false,r:false}};
+const PAD_KEYS={ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',' ':' ',Enter:'Enter',c:'c',m:'m',Escape:'Escape'};
+function padSet(k,on){if(!!PAD.held[k]===on)return;PAD.held[k]=on;
+  try{window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:k,bubbles:true,cancelable:true}))}catch(e){}}
+function padPoll(){
+  const gps=navigator.getGamepads?navigator.getGamepads():[];let g=null;
+  for(const q of gps){if(q&&q.connected){g=q;break}}
+  if(!g){if(PAD.on){PAD.on=false;for(const k in PAD.held)padSet(k,false)}return}
+  const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),v=i=>g.buttons[i]?g.buttons[i].value:0;
+  const ax=g.axes[0]||0,ay=g.axes[1]||0,DZ=.35;
+  const left=ax<-DZ||b(14),right=ax>DZ||b(15),up=ay<-.5||b(12),down=ay>.5||b(13);
+  const any=g.buttons.some(x=>x.pressed)||Math.abs(ax)>DZ||Math.abs(ay)>DZ;
+  if(any&&!PAD.on){PAD.on=true;initAudio()}
+  if(!PAD.on)return;
+  const A=b(0),trig=v(7)>.25||v(6)>.25||b(5)||b(4);
+  if(!A)PAD.aFree=true;
+  const flyNow=state==='flying'&&!paused&&!menuMode;
+  const want={};
+  if(state==='entry'){
+    // Arcade-Namenseingabe: hoch/runter = Buchstabe, rechts = nächster, links = löschen, A/Start = fertig
+    const E=PAD.ent;
+    if(up&&!E.u||down&&!E.d){const ch='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';if(!nameBuf.length)nameBuf='A';else{const i=ch.indexOf(nameBuf.slice(-1));const n=(i<0?0:i)+(up?1:-1);nameBuf=nameBuf.slice(0,-1)+ch[(n+ch.length)%ch.length]}}
+    if(right&&!E.r&&nameBuf.length<10)nameBuf+=nameBuf.length?nameBuf.slice(-1):'A';
+    if(left&&!E.l)nameBuf=nameBuf.slice(0,-1);
+    E.u=up;E.d=down;E.l=left;E.r=right;
+    if((A&&PAD.aFree)||b(9)){PAD.aFree=false;submitName()}
+    for(const k in PAD.held)padSet(k,false);return;
+  }
+  if(flyNow){
+    want.ArrowLeft=left;want.ArrowRight=right;want.ArrowUp=up||trig||A;if(A)PAD.aFree=false;
+  }else{
+    want.ArrowUp=up;want.ArrowDown=down;
+    if(A&&PAD.aFree){want[paused?'Enter':' ']=true}
+  }
+  if(b(3))want.c=true;
+  if(b(8))want.m=true;
+  if(b(9)||(paused&&b(1)))want.Escape=true;
+  if(!flyNow&&A)PAD.aFree=PAD.aFree&&false;
+  for(const k in PAD_KEYS)padSet(k,!!want[k]);
+}
 function goFS(){try{const el=document.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
 function isPortrait(){return touchActive&&innerHeight>innerWidth}
 function updRot(){document.getElementById('rot').style.display=isPortrait()?'flex':'none'}
@@ -1676,6 +1718,7 @@ function drawScreens(now){
         keycap(x,y,w,34,c[0],{down:!!c[1],fs:c[0]==='ESC'?15:19});x+=w+8})});
     {const y=578+2*46;g.font='bold 14px '+MONO;g.fillStyle='#9fb4cc';g.fillText('MUSIK',290,y+24);keycap(366,y,40,34,'M',{down:!!(keys.m||keys.M),fs:19});g.font='13px '+MONO;g.fillStyle=musicOn?'#6dffa8':'#ff6b5e';g.fillText(musicOn?'AN':'AUS',418,y+24)}}
     g.font='12px '+MONO;g.fillStyle='rgba(200,215,240,.7)';g.fillText('3 Leben (max. 5) · Pads ab x3 geben +1 Leben · 8 Welten, 6 Fahrzeuge',44,H-22);
+    g.textAlign='right';g.font='13px '+MONO;g.fillStyle=PAD.on?'#6dffa8':'#6f84a6';g.fillText(PAD.on?'◉ CONTROLLER VERBUNDEN':'◎ Controller: beliebige Taste drücken',W-24,H-50);
     if(AC&&AC.state!=='running'||!AC){g.textAlign='left';g.font='13px '+MONO;g.fillStyle=blink?'#ffd37a':'rgba(255,211,122,.5)';g.fillText('♪ Taste oder Klick schaltet den Ton ein',330,H-50)}
     g.textAlign='right';g.fillStyle='#8fc2ff';g.font='14px '+MONO;g.fillText(`DEMO  ·  ${B.name}  ·  ${V.name}`,W-24,H-24);
   }else if(state==='entry'){
@@ -2100,7 +2143,7 @@ function loop(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;FDT=dt;
   if(state!==lastSt){lastSt=state;stT=now}
   if(touchActive&&innerHeight>innerWidth&&!menuMode&&!paused&&['flying','intro','landed','crashed'].includes(state))setPause(true);
-  try{if(!paused){update(dt);updColony(now,dt)}render3D(now);hud(now);drawTouch(now);if(paused)drawPause(now);if(toastUntil>now&&toastTxt){g.save();g.font='bold 18px '+MONO;const tw=g.measureText(toastTxt).width;g.fillStyle='rgba(6,10,16,.7)';rrect(W/2-tw/2-18,H-168,tw+36,34,8);g.fill();g.fillStyle='#dfe9ff';g.textAlign='center';g.fillText(toastTxt,W/2,H-145);g.restore()}}catch(e){console.error('LOOPERR',e)}
+  try{padPoll();if(!paused){update(dt);updColony(now,dt)}render3D(now);hud(now);drawTouch(now);if(paused)drawPause(now);if(toastUntil>now&&toastTxt){g.save();g.font='bold 18px '+MONO;const tw=g.measureText(toastTxt).width;g.fillStyle='rgba(6,10,16,.7)';rrect(W/2-tw/2-18,H-168,tw+36,34,8);g.fill();g.fillStyle='#dfe9ff';g.textAlign='center';g.fillText(toastTxt,W/2,H-145);g.restore()}}catch(e){console.error('LOOPERR',e)}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
