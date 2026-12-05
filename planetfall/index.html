@@ -1047,7 +1047,7 @@ function loadLB(){
 // Gemeinsame Bestenliste (Google Apps Script, speichert für alle Spieler)
 const LB_URL='https://script.google.com/macros/s/AKfycbx5EQMlxbQQSai9rB016kpzgJnAIg_i60yeohHC8FzLLxHKLQWmYxatf9ogEY5ujOb7/exec';
 let lbOnline=null,lbBusy=false;
-function cleanLB(a){return Array.isArray(a)?a.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s)&&Number.isFinite(r.l)).sort((x,y)=>y.s-x.s).slice(0,10):null}
+function cleanLB(a){return Array.isArray(a)?a.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s)&&Number.isFinite(r.l)).map(r=>({n:r.n,s:r.s,l:r.l,t:Number.isFinite(r.t)?r.t:0})).sort((x,y)=>y.s-x.s).slice(0,10):null}
 function refreshLB(){
   if(lbBusy)return;lbBusy=true;
   fetch(LB_URL).then(r=>r.json()).then(a=>{a=cleanLB(a);if(a){lb=a;lbOnline=true;saveLB()}}).catch(()=>{lbOnline=false}).finally(()=>{lbBusy=false});
@@ -1059,7 +1059,7 @@ function postLB(e){
 function saveLB(){try{localStorage.setItem(LBKEY,JSON.stringify(lb))}catch(e){}}
 function qualifies(){return score>0&&(lb.length<10||score>lb[lb.length-1].s)}
 function submitName(){
-  const n=(nameBuf.replace(/[^A-ZÄÖÜ0-9 .\-_]/g,'').trim()||'SPIELER').slice(0,10),e={n,s:score,l:level};
+  const n=(nameBuf.replace(/[^A-ZÄÖÜ0-9 .\-_]/g,'').trim()||'SPIELER').slice(0,10),e={n,s:score,l:level,t:Date.now()};
   lb.push(e);lb.sort((a,b)=>b.s-a.s);lb=lb.slice(0,10);lbHL=lb.indexOf(e);saveLB();postLB(e);state='board';
 }
 function goEntryOrBoard(){lbHL=-1;refreshLB();if(qualifies()){nameBuf='';state='entry';if(touchActive)setTimeout(()=>{let n='';try{n=prompt('Neue Bestenliste! Dein Name (max. 10 Zeichen):','')||''}catch(e){}nameBuf=n.toUpperCase();submitName()},60)}else state='board'}
@@ -1673,6 +1673,7 @@ function render3D(now){
 }
 
 // ---------- Menü, Bestenliste, Namenseingabe ----------
+function fmtT(t){if(!t)return'';const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)+' '+z(d.getHours())+':'+z(d.getMinutes())}
 function drawLB(x,y,hl,now,nar){
   const o1=nar?130:190,o2=nar?115:170,o3=nar?70:130,o4=nar?140:195,sp=nar?27:30;
   g.textAlign='center';g.fillStyle='#ffd37a';g.font='bold 24px ui-monospace,Menlo,Consolas,monospace';g.fillText('BESTENLISTE',x,y);g.font='12px ui-monospace,Menlo,Consolas,monospace';g.fillStyle=lbOnline===false?'#ff9a6b':'#6dffa8';g.fillText(lbOnline===false?'offline · nur lokal gespeichert':lbOnline?'● online · alle Spieler':'… lädt',x,y+17);
@@ -1685,6 +1686,7 @@ function drawLB(x,y,hl,now,nar){
     g.textAlign='left';g.fillText(e?e.n:'---',x-o2,yy);
     g.textAlign='right';g.fillText(e?String(e.s):'',x+o3,yy);
     g.fillStyle=hot?'#6dffa8':'#5f6f94';g.fillText(e?'St.'+e.l:'',x+o4,yy);
+    if(e&&e.t){g.font='12px ui-monospace,Menlo,Consolas,monospace';g.textAlign='left';g.fillStyle=hot?'#6dffa8':'#4f6085';g.fillText(fmtT(e.t),x+o4+14,yy);g.font='19px ui-monospace,Menlo,Consolas,monospace'}
   }
 }
 function drawScreens(now){
