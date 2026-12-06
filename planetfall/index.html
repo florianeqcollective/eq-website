@@ -2156,6 +2156,8 @@ requestAnimationFrame(loop);
 (function(){
 'use strict';
 const MAXS=2.25;
+// schärfere Schatten: größere Schattenkarte, wo die Grafikkarte es hergibt
+try{if(!/Mobi|Android/i.test(navigator.userAgent)&&renderer.capabilities.maxTextureSize>=4096){sun.shadow.mapSize.set(3072,3072);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}catch(e){}
 let S=1;
 function target(){
   const r=document.getElementById('hud').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -2272,7 +2274,7 @@ window.__lbScroll=()=>({off,len:lb.length});
 // ---------- Startmenü: mehr Luft zwischen Liste, Start, Kampagne-Taste und Steuerung ----------
 (function(){
 'use strict';
-window.PF_VERSION='0.5.0';           // Major bleibt 0 bis zur Veröffentlichung; dann Minor = neue Funktion, Bugfix = Korrektur
+window.PF_VERSION='0.6.0';           // Major bleibt 0 bis zur Veröffentlichung; dann Minor = neue Funktion, Bugfix = Korrektur
 const MONO_='ui-monospace,Menlo,Consolas,monospace',_s=drawScreens;
 drawScreens=function(now){
   if(!menuMode||(window.__camp&&window.__camp.screen==='list')){_s(now);return}
