@@ -2184,7 +2184,7 @@ window.__hires=()=>({S,qs,hud:[document.getElementById('hud').width,document.get
 })();
 </script>
 <script>
-// Bestenliste: scrollbar, und es wird nichts mehr abgeschnitten (bis 100 Einträge lokal)
+// Bestenliste (scrollbar, bis 100 Einträge) und entzerrtes Startmenü
 (function(){
 'use strict';
 const KEEP=100;
@@ -2198,33 +2198,33 @@ let off=0,lastHL=-2,lastLen=0;
 const maxOff=()=>Math.max(0,lb.length-ROWS);
 const setOff=v=>{off=Math.max(0,Math.min(maxOff(),Math.round(v)))};
 drawLB=function(x,y,hl,now,nar){
-  const o1=nar?130:190,o2=nar?115:170,o3=nar?70:130,o4=nar?140:195,sp=nar?27:30;
+  const o1=nar?130:190,o2=nar?115:170,o3=nar?70:130,o4=nar?140:195,sp=nar?24:30;
   if(hl!==lastHL){lastHL=hl;if(hl>=0)setOff(hl-ROWS+3)}      // neuer Eintrag: ins Bild scrollen
   if(!menuMode&&state!=='board')off=0;
   setOff(off);
   g.textAlign='center';g.fillStyle='#ffd37a';g.font='bold 24px '+MONO;g.fillText('BESTENLISTE',x,y);
-  g.font='12px '+MONO;g.fillStyle=lbOnline===false?'#ff9a6b':'#6dffa8';
-  g.fillText((lbOnline===false?'offline · nur lokal gespeichert':lbOnline?'● online · alle Spieler':'… lädt')+(lb.length>ROWS?`  ·  ${lb.length} Einträge`:''),x,y+17);
-  g.font='19px '+MONO;
+  g.font='13px '+MONO;g.fillStyle=lbOnline===false?'#ff9a6b':'#6dffa8';
+  g.fillText((lbOnline===false?'offline · nur lokal gespeichert':lbOnline?'● online · alle Spieler':'… lädt')+(lb.length>ROWS?`  ·  ${lb.length} Einträge`:''),x,y+19);
+  g.font=(nar?'18':'19')+'px '+MONO;
   for(let r=0;r<ROWS;r++){
-    const i=off+r,e=lb[i],yy=y+38+r*sp;
+    const i=off+r,e=lb[i],yy=y+44+r*sp;
     const hot=i===hl&&Math.floor(now/300)%2;
     g.fillStyle=hot?'#6dffa8':i===0?'#ffd24a':i===1?'#dfe3ee':i===2?'#e0a070':'#8fa0c4';
     g.textAlign='right';g.fillText(String(i+1).padStart(2,' ')+'.',x-o1,yy);
     g.textAlign='left';g.fillText(e?e.n:'---',x-o2,yy);
     g.textAlign='right';g.fillText(e?String(e.s):'',x+o3,yy);
     g.fillStyle=hot?'#6dffa8':'#5f6f94';g.fillText(e?'St.'+e.l:'',x+o4,yy);
-    if(e&&e.t){g.font='12px '+MONO;g.textAlign='left';g.fillStyle=hot?'#6dffa8':'#4f6085';g.fillText(fmtT(e.t),x+o4+14,yy);g.font='19px '+MONO}
+    if(e&&e.t){g.font='13px '+MONO;g.textAlign='left';g.fillStyle=hot?'#6dffa8':'#8b9cc2';g.fillText(fmtT(e.t),x+o4+16,yy);g.font=(nar?'18':'19')+'px '+MONO}
   }
   if(lb.length>ROWS){          // Rollbalken und Hinweis
-    const bx=x+o4+(nar?112:122),top=y+20,h=ROWS*sp,th=Math.max(24,h*ROWS/lb.length),ty=top+(h-th)*(off/maxOff());
+    const bx=x+o4+16+128,top=y+26,h=ROWS*sp,th=Math.max(24,h*ROWS/lb.length),ty=top+(h-th)*(off/maxOff());
     g.fillStyle='rgba(120,200,255,.15)';g.fillRect(bx,top,5,h);g.fillStyle='rgba(120,200,255,.7)';g.fillRect(bx,ty,5,th);
-    g.textAlign='center';g.font='12px '+MONO;g.fillStyle='#7f8ba8';g.fillText('▲▼  scrollen (Mausrad oder Pfeiltasten)',x,y+42+ROWS*sp);
+    g.textAlign='center';g.font='13px '+MONO;g.fillStyle='#9fb4cc';g.fillText('▲▼  scrollen (Mausrad oder Pfeiltasten)',x,y+44+ROWS*sp);
   }
 };
 addEventListener('wheel',e=>{
   if(!(menuMode||state==='board')||lb.length<=ROWS)return;
-  if(typeof camp!=='undefined'&&camp.screen==='list')return;
+  if(window.__camp&&window.__camp.screen==='list')return;
   setOff(off+(e.deltaY>0?1:-1)*(Math.abs(e.deltaY)>60?2:1));e.preventDefault();
 },{passive:false});
 addEventListener('keydown',e=>{
@@ -2234,6 +2234,46 @@ addEventListener('keydown',e=>{
   e.preventDefault();e.stopImmediatePropagation();
 },true);
 window.__lbScroll=()=>({off,len:lb.length});
+})();
+
+// ---------- Startmenü: mehr Luft zwischen Liste, Start, Kampagne-Taste und Steuerung ----------
+(function(){
+'use strict';
+const MONO_='ui-monospace,Menlo,Consolas,monospace',_s=drawScreens;
+drawScreens=function(now){
+  if(!menuMode||(window.__camp&&window.__camp.screen==='list')){_s(now);return}
+  g.save();
+  const blink=Math.floor(now/500)%2;
+  g.shadowColor='#000';g.shadowBlur=10;
+  const gr=g.createLinearGradient(0,0,W*.5,0);gr.addColorStop(0,'rgba(3,6,14,.86)');gr.addColorStop(.75,'rgba(3,6,14,.55)');gr.addColorStop(1,'rgba(3,6,14,0)');g.fillStyle=gr;g.fillRect(0,0,W*.5,H);
+  g.shadowBlur=0;g.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W*.48,1.5);
+  g.strokeStyle='rgba(89,195,255,.55)';g.lineWidth=2;g.shadowColor='#59c3ff';g.shadowBlur=14;rrect(20,18,600,H-36,14);g.stroke();
+  g.shadowBlur=0;g.strokeStyle='rgba(89,195,255,.2)';g.lineWidth=1;rrect(27,25,586,H-50,10);g.stroke();
+  g.textAlign='left';
+  const tg=g.createLinearGradient(0,46,0,98);tg.addColorStop(0,'#fff4c2');tg.addColorStop(.55,'#ffcf5a');tg.addColorStop(1,'#ff8a3d');
+  g.font='bold 72px '+MONO_;g.shadowColor='#ff8a3d';g.shadowBlur=22;g.fillStyle=tg;g.fillText('PLANETFALL',44,98);g.shadowBlur=0;
+  g.fillStyle='rgba(89,195,255,.35)';g.fillText('PLANETFALL',42,96);g.fillStyle=tg;g.fillText('PLANETFALL',44,98);
+  g.font='bold 22px '+MONO_;g.fillStyle='#8fc2ff';g.shadowColor='#59c3ff';g.shadowBlur=10;g.fillText('LANDE AUF 8 WELTEN',46,128);
+  g.shadowBlur=0;drawLB(215,166,-1,now,true);
+  g.textAlign='left';
+  keycap(44,462,250,46,touchActive?'ANTIPPEN':'LEERTASTE',{down:!!keys[' '],glow:blink?'#6dffa8':null,fs:20});
+  if(blink){g.font='bold 30px '+MONO_;g.fillStyle='#6dffa8';g.shadowColor='#6dffa8';g.shadowBlur=14;g.fillText('◀ START',314,495);g.shadowBlur=0}
+  if(touchActive){g.textAlign='left';g.fillStyle='#9fb4cc';g.font='bold 15px '+MONO_;g.fillText('TOUCH-STEUERUNG',46,606);
+    ['◀  ▶   links unten: Drehen','▲        rechts unten: Schub','⏸        oben rechts: Pause',(IOSB?'Vollbild: Teilen ▸ „Zum Home-Bildschirm“':'Gerät quer halten, am Rechner läuft es am besten')].forEach((t,k)=>{g.font=(k<3?'16':'13')+'px '+MONO_;g.fillStyle=k<3?'#dfe9ff':'#8fa3c4';g.fillText(t,46,634+k*30)})
+  }else{
+    const rows=[['SCHUB',[['↑',keys.ArrowUp],['W',keys.w||keys.W]]],['DREHEN',[['←',keys.ArrowLeft],['→',keys.ArrowRight],['A',keys.a||keys.A],['D',keys.d||keys.D]]],['KAMERA',[['C',keys.c||keys.C]]],['PAUSE',[['ESC',keys.Escape]]]];
+    rows.forEach((r,k)=>{const y=592+k*40;g.font='bold 14px '+MONO_;g.fillStyle='#b4c6dc';g.textAlign='left';g.fillText(r[0],46,y+24);
+      let x=150;r[1].forEach((c,m)=>{const w=c[0]==='ESC'?64:40;if(r[1].length===4&&m===2){g.font='13px '+MONO_;g.fillStyle='#8da2c4';g.fillText('oder',x+2,y+24);x+=44}else if(r[1].length===2&&m===1){g.font='13px '+MONO_;g.fillStyle='#8da2c4';g.fillText('oder',x+2,y+24);x+=44}
+        keycap(x,y,w,34,c[0],{down:!!c[1],fs:c[0]==='ESC'?15:19});x+=w+8})});
+    {const y=592+2*40;g.font='bold 14px '+MONO_;g.fillStyle='#b4c6dc';g.fillText('MUSIK',290,y+24);keycap(366,y,40,34,'M',{down:!!(keys.m||keys.M),fs:19});g.font='13px '+MONO_;g.fillStyle=musicOn?'#6dffa8':'#ff6b5e';g.fillText(musicOn?'AN':'AUS',418,y+24)}
+  }
+  g.font='12px '+MONO_;g.fillStyle='rgba(200,215,240,.8)';g.fillText('3 Leben (max. 5) · Pads ab x3 geben +1 Leben · 8 Welten, 6 Fahrzeuge',44,H-24);
+  g.textAlign='right';g.font='13px '+MONO_;g.fillStyle=PAD.on?'#6dffa8':'#8da2c4';g.fillText(PAD.on?'◉ CONTROLLER VERBUNDEN':'◎ Controller: beliebige Taste drücken',W-24,H-50);
+  if(AC&&AC.state!=='running'||!AC){g.textAlign='left';g.font='13px '+MONO_;g.fillStyle=blink?'#ffd37a':'rgba(255,211,122,.55)';g.fillText('♪ Taste oder Klick schaltet den Ton ein',296,H-50)}
+  g.textAlign='right';g.fillStyle='#8fc2ff';g.font='14px '+MONO_;g.fillText(`DEMO  ·  ${B.name}  ·  ${V.name}`,W-24,H-24);
+  g.restore();
+  if(window.__campBtn)window.__campBtn(now);
+};
 })();
 </script>
 </body>
