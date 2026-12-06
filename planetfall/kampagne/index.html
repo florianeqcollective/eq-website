@@ -3371,7 +3371,317 @@ setTimeout(()=>{
   if(q.has('mission')){const i=+q.get('mission');if(i>=0&&i<MISSIONS.length)startMission(i)}
   else if(q.has('kampagne'))openList();
 },400);
-window.__camp=camp;window.__campBtn=drawKampBtn;
+camp.M=MISSIONS;camp.MDEF=MDEF;window.__camp=camp;window.__campBtn=drawKampBtn;
+})();
+</script>
+<script>
+// PLANETFALL Kampagne: eigene Fahrzeugmodelle je Mission (nur Grafik).
+// Jedes Modell passt in die Maße des Fahrzeugs, dessen Physik die Mission nutzt (Breite, Höhe, Düsenlage), die Mechanik bleibt gleich.
+(function(){
+'use strict';
+const P=o=>std(o);
+const MAT={
+  alu:P({color:0xaeb2b8,metalness:.75,roughness:.42}),
+  olive:P({color:0x6f7560,metalness:.35,roughness:.6}),
+  orange:P({color:0xd4772a,metalness:.35,roughness:.55}),
+  yellow:P({color:0xe0b43a,metalness:.3,roughness:.55}),
+  red:P({color:0xa8341f,metalness:.3,roughness:.55}),
+  lead:P({color:0x4a4d55,metalness:.55,roughness:.5}),
+  rotor:new THREE.MeshStandardMaterial({color:0x1b1d22,metalness:.2,roughness:.7,transparent:true,opacity:.55,side:THREE.DoubleSide}),
+};
+const rotX=(m,a)=>{m.rotation.x=a;return m},rotZ=(m,a)=>{m.rotation.z=a;return m},rotY=(m,a)=>{m.rotation.y=a;return m};
+const hexo=m=>{m.rotation.y=Math.PI/6;return m};
+
+// ---- Viking: sechseckiger Sockel, drei Beine, Schüssel, zwei RTG-Windschutzzylinder ----
+function buildViking(){
+  const gp=new THREE.Group();
+  gp.add(hexo(place(new THREE.Mesh(new THREE.CylinderGeometry(21,21,13,6),M.paintG),0,-9,0)));
+  gp.add(hexo(cyl(21.6,21.6,1.4,6,M.dark,0,-2.2,0)));gp.add(hexo(cyl(21.6,21.6,1.4,6,M.dark,0,-15.8,0)));
+  gp.add(hexo(place(new THREE.Mesh(new THREE.CylinderGeometry(18,20,7,6),M.mliGold),0,-.5+5,0)));
+  for(let k=0;k<6;k++){const a=k/6*6.283+Math.PI/6,sa=Math.sin(a),ca=Math.cos(a);
+    const pl=box(10,8,.8,k%2?M.mliSilver:M.mliBlack,sa*18.5,-9,ca*18.5);pl.rotation.y=a;gp.add(pl)}
+  gp.add(box(16,9,13,M.paintW,-4,12,2));gp.add(box(16.6,1,13.6,M.steel,-4,16.8,2));
+  for(let i=0;i<5;i++)gp.add(box(.7,.7,13.8,M.dark,-10+i*3,12.5,2));
+  // RTG-Windschutz mit Kühlrippen
+  for(const s2 of[-1,1]){const rg=rotZ(cyl(5.2,5.2,17,16,M.paintG,s2*17,6,-10),Math.PI/2);gp.add(rg);
+    for(let q=-3;q<=3;q++)gp.add(rotZ(cyl(6.1,6.1,.8,16,M.steel,s2*17+q*2.2,6,-10),Math.PI/2));
+    gp.add(strut([s2*13,-1,-8],[s2*13,4,-10],.8,M.steel))}
+  // Antennen: Schüssel auf Gelenkarm, kleine Stabantenne, Wettermast
+  gp.add(strut([6,16,0],[10,28,0],.9,M.steel));gp.add(dish(9.5,M.paintW,10,29,0,-.15,-.55,.3));
+  gp.add(strut([10,29,0],[10.5,33,.4],.35,M.steel));
+  gp.add(strut([-12,17,6],[-14,33,8],.5,M.steel));gp.add(strut([-14,33,8],[-14,38,8],.25,M.steel));gp.add(sph(.9,M.steel,-14,38,8,8,6));
+  gp.add(strut([-2,17,-6],[-2,30,-6],.55,M.steel));gp.add(box(7,2.6,2.6,M.dark,-2,30.5,-6));
+  for(const s2 of[-1,1]){gp.add(cyl(1.5,1.5,3.2,12,M.glass,-2+s2*2.6,30.5,-4.6).rotateX(Math.PI/2))}
+  // Bodenprobe: Arm mit Schaufel
+  gp.add(strut([14,8,10],[26,6,18],.5,M.steel));gp.add(box(3.4,2,3,M.dark,26,5.6,18.2));
+  // Landetriebwerke in drei Gruppen, Kreuzstreben
+  for(let k=0;k<3;k++){const a=k/3*6.283+.52,sa=Math.sin(a),ca=Math.cos(a);
+    gp.add(box(5,4.6,5,M.dark,sa*19,-17,ca*19));
+    for(let q=0;q<3;q++){const o=(q-1)*2.4;gp.add(noz(sa*19+ca*o,-21.5,ca*19-sa*o,1.1,3.2,sa*.15,-1,ca*.15,M.hot))}}
+  gp.add(bellN(2.2,4.4,8,M.hot,0,-24,0));gp.add(cyl(3.4,3.4,4,12,M.titan,0,-19,0));
+  for(let k=0;k<3;k++){const a=k/3*6.283+Math.PI/2,dx=Math.cos(a),dz=Math.sin(a),lg=mkLeg(gp,dx,dz,-8,-30);
+    lg.add(strut([dx*18,-12,dz*18],[dx*44,-30,dz*44],2.3,M.paintB2));
+    lg.add(strut([dx*28,-22,dz*28],[dx*44,-30,dz*44],1.5,M.steel2));
+    lg.add(strut([dx*19,-16,dz*19],[dx*37,-29,dz*37],1.1,M.titan));
+    lg.add(sph(2.8,M.dark,dx*30,-23,dz*30,12,8));legFoot(lg,dx*44,-31.2,dz*44,8,M.titan);lg.add(cyl(2.6,4.4,3,14,M.steel,dx*44,-29.2,dz*44))}
+  return fin(gp),{group:gp,glow:mkGlow(-34,9,[.95,1.5,3.6],[2.6,3.2,4]),pc:{core:[.85,.92,1],edge:[.5,.65,1]}};
+}
+
+// ---- Curiosity: Abstiegsstufe mit acht Triebwerken, darunter der Rover an den Seilen ----
+function buildSkycrane(){
+  const gp=new THREE.Group();
+  // Abstiegsstufe
+  gp.add(box(26,9,26,MAT.alu,0,17,0));gp.add(box(27,1.2,27,M.dark,0,12,0));gp.add(box(27,1.2,27,M.dark,0,22,0));
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    gp.add(box(8,7.4,.8,M.mliGold,sx*7,17,sz*13.2));gp.add(box(.8,7.4,8,M.mliGold,sx*13.2,17,sz*7))}
+  gp.add(cyl(7,7,.8,18,M.steel,0,22.5,0));gp.add(box(9,2.4,6,M.dark,0,24,0));
+  // Tanks (Kugeln) an den Flanken
+  for(const s2 of[-1,1]){gp.add(sph(5.2,M.titan,s2*10.5,10,0,16,12));gp.add(torus(5.3,.3,M.steel,s2*10.5,10,0,16))}
+  // Ausleger mit je zwei Triebwerken, schräg nach außen
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    gp.add(strut([sx*12,18,sz*12],[sx*21,13,sz*21],1.1,M.steel2));gp.add(box(5,4,5,M.dark,sx*21,11,sz*21));
+    gp.add(noz(sx*21.4,7,sz*21.4,1.7,5.2,sx*.18,-1,sz*.18,M.hot));gp.add(noz(sx*21.4+sx*1.8,14.4,sz*21.4,.8,2.2,sx,.2,0,M.anod));gp.add(noz(sx*21.4,14.4,sz*21.4+sz*1.8,.8,2.2,0,.2,sz,M.anod))}
+  gp.add(dish(4,M.white,-8,25.5,-6,0,.4));gp.add(strut([-8,23,-6],[-8,25,-6],.4,M.steel));
+  gp.add(strut([7,23,6],[8,31,7],.25,M.steel));
+  // Seile (Bridle) zum Rover
+  for(const sx of[-1,1])for(const sz of[-1,1])gp.add(strut([sx*8,12,sz*8],[sx*7,2.5,sz*9],.22,M.steel));
+  // Rover: Fahrgestell, Mast, Arm, RTG, Räder als Beine
+  gp.add(box(17,5.6,28,M.paintW,0,-1.6,0));gp.add(box(17.6,.9,28.6,M.dark,0,1.4,0));
+  gp.add(box(8,2.4,12,M.paintG,0,3,-4));
+  gp.add(cyl(.9,.9,12,10,M.steel,-4,9,8));gp.add(box(4,2.2,2.6,M.dark,-4,15.5,8));
+  for(const s2 of[-1,1])gp.add(cyl(1.2,1.2,1.4,12,M.glass,-4+s2*1.4,15.6,9.4).rotateX(Math.PI/2));
+  gp.add(rotX(cyl(3.4,3.4,11,12,M.paintG,0,0,-17),Math.PI/2));for(let q=0;q<4;q++)gp.add(rotX(cyl(4.2,4.2,.5,12,M.steel,0,0,-14-q*2.4),Math.PI/2));
+  gp.add(strut([6,-1,13],[10,-3,18],.9,M.steel));gp.add(box(4,3,4,M.dark,10,-3.4,18.4));
+  for(const sx of[-1,1]){
+    const lg=mkLeg(gp,sx,0,-3,-16);
+    lg.add(strut([sx*9,-1,-5],[sx*16,-8,-12],1.2,M.steel2));lg.add(strut([sx*9,-1,5],[sx*16,-8,12],1.2,M.steel2));
+    lg.add(strut([sx*16,-8,-12],[sx*16,-11,0],1,M.steel));lg.add(strut([sx*16,-8,12],[sx*16,-11,0],1,M.steel));
+    lg.add(strut([sx*9,-1,0],[sx*16,-11,0],1,M.titan));
+    for(const z of[-14,0,14]){lg.add(rotZ(cyl(5,5,4,18,M.alu,sx*18,-11,z),Math.PI/2));
+      for(let q=0;q<6;q++){const a=q/6*6.283;lg.add(box(4.4,.9,1.1,M.dark,sx*18,-11+Math.cos(a)*4.9,z+Math.sin(a)*4.9))}}}
+  return fin(gp),{group:gp,glow:mkGlow(-14,6,[3.2,2.2,1.1],[4,3.4,2.4]),pc:{core:[1,.9,.7],edge:[1,.55,.25]}};
+}
+
+// ---- Vikram (Chandrayaan-3): würfelförmig, Solarfläche oben, Rampe mit Rover an der Seite ----
+function buildVikram(){
+  const gp=new THREE.Group();
+  gp.add(box(36,32,34,M.paintW,0,4,0));
+  for(const sz of[-1,1])gp.add(box(36.6,10,.8,M.mliGold,0,-5,sz*17.2));
+  for(const sx of[-1,1])gp.add(box(.8,10,34.6,M.mliGold,sx*18.2,-5,0));
+  gp.add(box(37,1.6,35,M.mliBlack,0,-12.4,0));gp.add(box(37,1.2,35,M.dark,0,20.4,0));
+  gp.add(box(33,1.2,31,M.solarCell,0,21.6,0));
+  for(let q=1;q<4;q++)gp.add(box(.5,1.4,31,M.steel,-16.5+q*8.25,21.8,0));
+  gp.add(decal('ISRO',14,4,'#ff9a2e',0,6,17.6,0,0,'bold'));gp.add(decal('VIKRAM',12,2.6,'#2a2a2a',-6,14,17.6,0,0,'bold'));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,sa=Math.sin(a),ca=Math.cos(a);
+    gp.add(box(4.6,4.6,4.6,M.dark,sa*19,16,ca*19));gp.add(noz(sa*21.4,16.4,ca*21.4,1.1,2.8,sa,0,ca,M.anod));gp.add(noz(sa*19,13.2,ca*19,1,2.4,0,-1,0,M.anod));
+    gp.add(box(5.6,4.4,5.6,M.dark,sa*19,-12,ca*19));gp.add(noz(sa*19.3,-16.5,ca*19.3,1.5,4.4,sa*.35,-1,ca*.35,M.hot))}
+  // Rampe und Rover Pragyan
+  const ramp=box(14,1,22,MAT.alu,19+7,-5,0);ramp.rotation.z=-.34;gp.add(ramp);
+  gp.add(box(9,4,10,M.paintW,17,8,-4));gp.add(box(8,.8,9,M.solarCell,17,10.4,-4));
+  gp.add(strut([6,22,0],[10,29,0],.7,M.steel));gp.add(dish(5.4,M.white,10,30,0,0,-.5));
+  gp.add(strut([-10,22,6],[-11,32,7],.3,M.steel));gp.add(sph(.8,M.steel,-11,32,7,8,6));
+  gp.add(bellN(2.4,5,10,M.hot,0,-22,0));gp.add(cyl(4.4,4.4,6,16,M.mliGold,0,-15,0));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.8,dx=Math.cos(a),dz=Math.sin(a),lg=mkLeg(gp,dx,dz,-5,-30);
+    lg.add(strut([dx*17,-12,dz*17],[dx*42,-30,dz*42],2.2,M.paintB2));lg.add(strut([dx*28,-21,dz*28],[dx*42,-30,dz*42],1.6,M.steel2));
+    lg.add(strut([dx*18,-6,dz*18],[dx*35,-28,dz*35],1.1,M.titan));lg.add(sph(2.8,M.dark,dx*28,-21,dz*28,12,8));
+    legFoot(lg,dx*43,-31.2,dz*43,8,M.titan);lg.add(cyl(2.8,4.6,3,14,M.mliSilver,dx*43,-29.4,dz*43))}
+  return fin(gp),{group:gp,glow:mkGlow(-32,9,[.9,1.7,4],[2.6,3.4,4]),pc:{core:[.8,.9,1],edge:[.4,.6,1]}};
+}
+
+// ---- SLIM: kompakter Quader mit Goldfolie, Solarfläche oben, kleine Stoßfüße ----
+function buildSLIM(){
+  const gp=new THREE.Group();
+  gp.add(box(36,38,30,M.mliGold,0,6,0));
+  for(const sz of[-1,1]){gp.add(box(31,15,.8,M.paintW,0,12,sz*15.4));gp.add(box(31,5,.8,M.mliBlack,0,-3,sz*15.4))}
+  for(const sx of[-1,1])gp.add(box(.8,22,26,M.mliSilver,sx*18.4,8,0));
+  gp.add(box(37,1.6,31,M.dark,0,-13.4,0));gp.add(box(37,1.6,31,M.dark,0,25.4,0));
+  const sol=box(36,1,28,M.solarCell,0,26.6,0);sol.rotation.z=.06;gp.add(sol);
+  for(let q=1;q<4;q++)gp.add(box(.5,1.2,28,M.steel,-18+q*9,26.8,0));
+  gp.add(decal('JAXA',12,3.4,'#1a3a8a',0,16,15.6,0,0,'bold'));gp.add(decal('SLIM',10,3,'#d8d8d8',-7,2,15.6,0,0,'bold'));
+  gp.add(strut([-12,27,-6],[-14,40,-8],.35,M.steel));gp.add(dish(3.6,M.white,-14,41,-8,0,.5));
+  gp.add(strut([10,27,6],[11,36,7],.28,M.steel));gp.add(sph(.8,M.steel,11,36,7,8,6));
+  gp.add(box(5,5,5,M.dark,14,2,14));const lens=rotX(cyl(1.6,1.6,2,14,M.glass,14,2,17),Math.PI/2);gp.add(lens);
+  for(let k=0;k<4;k++){const sx=k<2?-1:1,sz=k%2?-1:1;gp.add(box(4,4.4,4,M.dark,sx*18,22,sz*13));gp.add(noz(sx*20.2,22.4,sz*13,.9,2.4,sx,0,0,M.anod));gp.add(noz(sx*18,19.4,sz*13,.8,2.2,0,-1,0,M.anod))}
+  gp.add(bellN(2.4,5.4,10,M.hot,0,-20,0));gp.add(cyl(3.6,3.6,6,14,M.titan,0,-14.6,0));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,dx=Math.cos(a),dz=Math.sin(a),lg=mkLeg(gp,dx,dz,-12,-26);
+    lg.add(strut([dx*13,-12,dz*13],[dx*22,-23,dz*22],1.7,M.titan));lg.add(strut([dx*16,-4,dz*16],[dx*22,-23,dz*22],.8,M.steel2));
+    lg.add(cyl(3,3.4,5,14,M.mliSilver,dx*22.5,-22.5,dz*22.5));legFoot(lg,dx*23,-27.2,dz*23,4.4,M.titan)}
+  return fin(gp),{group:gp,glow:mkGlow(-24,6,[3.4,2.1,.8],[4,3.4,2.2]),pc:{core:[1,.9,.65],edge:[1,.5,.15]}};
+}
+
+// ---- Europa-Lander: Strahlungstresor, lange Arbeitsarme, große Schüssel, vier Beine ----
+function buildEuropa(){
+  const gp=new THREE.Group();
+  gp.add(hexo(place(new THREE.Mesh(new THREE.CylinderGeometry(15,16,22,6),MAT.lead),0,2,0)));
+  gp.add(hexo(cyl(16.4,16.4,1.4,6,M.steel,0,13.4,0)));gp.add(hexo(cyl(16.8,16.8,1.4,6,M.steel,0,-9.4,0)));
+  for(let k=0;k<6;k++){const a=k/6*6.283+Math.PI/6,sa=Math.sin(a),ca=Math.cos(a);const pl=box(9,12,.7,k%2?M.mliGold:M.mliSilver,sa*14.4,2,ca*14.4);pl.rotation.y=a;gp.add(pl)}
+  gp.add(box(26,2,12,M.solarCell,0,16.6,0));
+  // RTG-Rippen an der Seite
+  for(const s2 of[-1,1]){gp.add(rotZ(cyl(3.6,3.6,10,14,M.paintG,s2*21,0,0),Math.PI/2));for(let q=-2;q<=2;q++)gp.add(rotZ(cyl(4.4,4.4,.6,14,M.steel,s2*21+q*1.8,0,0),Math.PI/2))}
+  // Arbeitsarm mit Bohrer, gefaltet
+  gp.add(strut([8,12,10],[18,22,14],.9,M.steel));gp.add(strut([18,22,14],[24,14,16],.8,M.steel));gp.add(box(3,5,3,M.dark,24,10,16));gp.add(cyl(.6,.6,8,8,M.titan,24,4.4,16));
+  // Hochgewinnantenne
+  gp.add(strut([-4,13,0],[-6,26,0],.8,M.steel));gp.add(dish(8,M.paintW,-6,27,0,0,.6));
+  gp.add(strut([-6,27,0],[-4,31,0],.3,M.steel));
+  gp.add(box(5,3.4,3.4,M.dark,6,20,-4));gp.add(rotX(cyl(1.2,1.2,2,12,M.glass,6,20,-2.4),Math.PI/2));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,sa=Math.sin(a),ca=Math.cos(a);
+    gp.add(box(3.6,3.6,3.6,M.dark,sa*14,14,ca*14));gp.add(noz(sa*16,14.6,ca*16,.9,2.4,sa,0,ca,M.anod))}
+  gp.add(bellN(2.2,4.2,8,M.hot,0,-16,0));gp.add(cyl(2.6,2.6,5,12,M.titan,0,-11.5,0));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,dx=Math.cos(a),dz=Math.sin(a),lg=mkLeg(gp,dx,dz,-9,-26);
+    lg.add(strut([dx*14,-9,dz*14],[dx*23,-24,dz*23],1.5,M.titan));lg.add(strut([dx*14,0,dz*14],[dx*22,-20,dz*22],.7,M.steel2));
+    lg.add(sph(1.8,M.dark,dx*21,-19,dz*21,10,8));legFoot(lg,dx*23.5,-27.2,dz*23.5,4.6,M.titan)}
+  return fin(gp),{group:gp,glow:mkGlow(-22,6,[1.2,2.2,4],[3,3.6,4]),pc:{core:[.85,.92,1],edge:[.45,.65,1]}};
+}
+
+// ---- Io-Lander: Hitzeschild als Scheibe über dem Rumpf, Kühlrippen, Probenmast ----
+function buildIo(){
+  const gp=new THREE.Group();
+  gp.add(hexo(place(new THREE.Mesh(new THREE.CylinderGeometry(13,14,20,6),M.mliGold),0,1,0)));
+  gp.add(hexo(cyl(14.4,14.4,1.4,6,M.dark,0,11.4,0)));gp.add(hexo(cyl(14.8,14.8,1.4,6,M.dark,0,-9.4,0)));
+  // Schild: flacher Kegel mit Rippen
+  gp.add(lathe([[0,0],[12,.4],[19,1.4],[24,3],[23.4,3],[18.4,1.8],[11.6,.9],[0,.6]],M.hot,40,0,13,0));
+  for(let k=0;k<12;k++){const a=k/12*6.283;gp.add(strut([Math.sin(a)*4,14,Math.cos(a)*4],[Math.sin(a)*21.5,15.8,Math.cos(a)*21.5],.3,M.steel))}
+  // Radiatoren
+  for(const s2 of[-1,1]){const rd=box(14,22,.8,M.paintW,s2*22,1,0);rd.rotation.y=Math.PI/2;gp.add(rd);gp.add(box(1,22.4,.9,M.steel,s2*21,1,5.4));gp.add(box(1,22.4,.9,M.steel,s2*21,1,-5.4));gp.add(strut([s2*14,6,0],[s2*21,6,0],.6,M.steel));gp.add(strut([s2*14,-4,0],[s2*21,-4,0],.6,M.steel))}
+  // Probenmast
+  gp.add(strut([-6,15,-4],[-8,28,-6],.6,M.steel));gp.add(box(3.4,3,3,M.dark,-8,29.5,-6));gp.add(cyl(.5,.5,6,8,M.titan,-8,34,-6));
+  gp.add(strut([6,15,4],[8,24,5],.4,M.steel));gp.add(dish(4,M.white,8,25,5,0,-.5));
+  for(let k=0;k<3;k++){const a=k/3*6.283+.5,sa=Math.sin(a),ca=Math.cos(a);gp.add(box(3.4,3.4,3.4,M.dark,sa*13.5,6,ca*13.5));gp.add(noz(sa*15.8,6.4,ca*15.8,.9,2.4,sa,0,ca,M.anod))}
+  gp.add(bellN(2.4,4.4,9,M.hot,0,-17,0));gp.add(cyl(2.6,2.6,5,12,M.titan,0,-12,0));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,dx=Math.cos(a),dz=Math.sin(a),lg=mkLeg(gp,dx,dz,-9,-26);
+    lg.add(strut([dx*13,-9,dz*13],[dx*23,-24,dz*23],1.5,M.titan));lg.add(strut([dx*13,1,dz*13],[dx*22,-20,dz*22],.7,M.steel2));
+    lg.add(sph(1.8,M.dark,dx*21,-19,dz*21,10,8));legFoot(lg,dx*23.5,-27.2,dz*23.5,4.6,M.titan)}
+  return fin(gp),{group:gp,glow:mkGlow(-22,6,[3.2,2,.8],[4,3.2,2]),pc:{core:[1,.9,.6],edge:[1,.5,.12]}};
+}
+
+// ---- Dragonfly: Rotorflugzeug mit acht Rotoren, RTG am Heck, Kufen ----
+function buildDragonfly(){
+  const gp=new THREE.Group();
+  gp.add(box(30,12,22,M.paintW,0,2,0));gp.add(box(31,1,23,M.dark,0,8.4,0));gp.add(box(31,1,23,M.dark,0,-4.4,0));
+  gp.add(box(26,.7,18,M.solarCell,0,9.2,0));
+  for(let k=0;k<5;k++)gp.add(box(.6,12.4,22.6,MAT.alu,-12+k*6,2,0));
+  gp.add(rotZ(cyl(4.2,4.2,12,14,M.paintG,-21,0,0),Math.PI/2));for(let q=0;q<6;q++)gp.add(rotZ(cyl(5.2,5.2,.6,14,M.steel,-17+q*-1.7,0,0),Math.PI/2));
+  gp.add(box(6,4,5,M.dark,8,-6.4,9));gp.add(rotX(cyl(1.4,1.4,2,12,M.glass,8,-6.4,11.6),Math.PI/2));
+  gp.add(strut([-4,8,0],[-5,18,0],.5,M.steel));gp.add(dish(4,M.white,-5,19,0,0,.4));
+  // Vier Ausleger mit je zwei Rotoren (übereinander)
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    const ax=sx*26,az=sz*17;
+    gp.add(strut([sx*13,4,sz*8],[ax,8,az],.9,M.steel2));gp.add(cyl(1.4,1.4,6,10,M.dark,ax,6,az));
+    gp.add(cyl(11,11,.4,26,MAT.rotor,ax,11,az));gp.add(cyl(11,11,.4,26,MAT.rotor,ax,14.4,az));
+    gp.add(cyl(1.6,1.6,.9,10,M.dark,ax,12.4,az));
+    for(const ang of[0,Math.PI/2]){const bl=box(21,.3,1.8,M.black,ax,11.2,az);bl.rotation.y=ang+sx*.4;gp.add(bl)}}
+  // Kufen
+  for(const sz of[-1,1]){const lg=mkLeg(gp,sz,0,-5,-24);
+    lg.add(strut([-14,-5,sz*8],[-20,-23,sz*10],1.2,M.titan));lg.add(strut([14,-5,sz*8],[20,-23,sz*10],1.2,M.titan));
+    lg.add(rotZ(cyl(1.4,1.4,48,10,M.steel2,0,-24,sz*10),Math.PI/2));
+    lg.add(sph(1.6,M.dark,-20,-23,sz*10,8,6));lg.add(sph(1.6,M.dark,20,-23,sz*10,8,6))}
+  gp.add(cyl(3,4,3,12,M.dark,0,-7,0));
+  return fin(gp),{group:gp,glow:mkGlow(-12,7,[2,2.4,3.6],[3,3.4,4]),pc:{core:[.9,.95,1],edge:[.55,.75,1]}};
+}
+
+// ---- Ceres-Bergbau: Industrie-Lander mit Bohrturm, Tank, Ankerfüßen und Solarflügeln ----
+function buildCeres(){
+  const gp=new THREE.Group();
+  gp.add(place(new THREE.Mesh(new THREE.CylinderGeometry(21,21,22,10),MAT.orange),0,-8,0));
+  for(let k=0;k<10;k++){const a=k/10*6.283,sa=Math.sin(a),ca=Math.cos(a);const pl=box(8,14,.8,k%2?MAT.yellow:M.dark,sa*20.4,-8,ca*20.4);pl.rotation.y=a;gp.add(pl)}
+  gp.add(cyl(21.6,21.6,1.6,10,M.dark,0,3.4,0));gp.add(cyl(21.6,21.6,1.6,10,M.dark,0,-19.4,0));
+  // Regolith-Trichter und Wassertank
+  gp.add(lathe([[0,0],[10,.4],[16,6],[15.4,6],[9.6,1],[0,.6]],MAT.alu,32,0,5,0));
+  gp.add(cyl(9,9,16,24,M.paintW,-6,17,0));gp.add(sph(9,M.paintW,-6,25,0,24,12));gp.add(torus(9.2,.4,M.steel,-6,17,0,24));
+  // Bohrturm mit Gitter
+  gp.add(box(1.4,34,1.4,M.steel2,10,22,-5));gp.add(box(1.4,34,1.4,M.steel2,16,22,-5));gp.add(box(1.4,34,1.4,M.steel2,10,22,1));gp.add(box(1.4,34,1.4,M.steel2,16,22,1));
+  for(let q=0;q<6;q++){gp.add(strut([10,6+q*6,-5],[16,12+q*6,-5],.35,M.steel));gp.add(strut([10,6+q*6,1],[16,12+q*6,1],.35,M.steel))}
+  gp.add(box(8,3,8,M.dark,13,40,-2));gp.add(cyl(.7,.7,16,8,M.titan,13,-2,-2));
+  // Arm mit Greifer
+  gp.add(strut([-12,2,10],[-22,10,16],1.1,MAT.yellow));gp.add(strut([-22,10,16],[-28,0,18],1,MAT.yellow));gp.add(box(4,3,4,M.dark,-28,-2,18));
+  // Solarflügel
+  for(const s2 of[-1,1]){gp.add(strut([s2*8,3,6],[s2*14,30,14],.8,M.steel));}
+  const wing=box(46,.9,18,M.solarCell,0,32,14);wing.rotation.z=.04;gp.add(wing);gp.add(box(46.6,1.2,.8,M.steel,0,32,23));gp.add(box(46.6,1.2,.8,M.steel,0,32,5));
+  gp.add(decal('CERES MINING',20,2.6,'#1a1a1a',0,-4,21.2,0,0,'bold'));
+  gp.add(strut([2,4,0],[3,16,0],.5,M.steel));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,sa=Math.sin(a),ca=Math.cos(a);
+    gp.add(box(4.4,5,4.4,M.dark,sa*22,-2,ca*22));gp.add(noz(sa*24.4,-1.6,ca*24.4,1.1,2.8,sa,0,ca,M.anod));gp.add(noz(sa*22,-5.2,ca*22,1,2.4,0,-1,0,M.anod))}
+  gp.add(bellN(2.6,5.4,10,M.hot,0,-26,0));gp.add(cyl(4.4,4.4,5,14,M.titan,0,-21,0));
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.8,dx=Math.cos(a),dz=Math.sin(a),lg=mkLeg(gp,dx,dz,-5,-30);
+    lg.add(strut([dx*19,-14,dz*19],[dx*43,-30,dz*43],2.4,MAT.yellow));lg.add(strut([dx*30,-22,dz*30],[dx*43,-30,dz*43],1.7,M.steel2));
+    lg.add(strut([dx*20,-6,dz*20],[dx*36,-28,dz*36],1.2,M.titan));lg.add(sph(3,M.dark,dx*28,-22,dz*28,12,8));
+    legFoot(lg,dx*43,-31.2,dz*43,8.2,M.titan);lg.add(cyl(3,5,3,14,M.steel,dx*43,-29.4,dz*43));
+    for(let q=0;q<3;q++)lg.add(strut([dx*43+(q-1)*3,-31,dz*43],[dx*43+(q-1)*3,-37,dz*43],.5,M.steel))}
+  return fin(gp),{group:gp,glow:mkGlow(-34,10,[.9,1.7,4],[2.6,3.4,4]),pc:{core:[.75,.88,1],edge:[.35,.55,1]}};
+}
+
+const MODELS={viking:buildViking,skycrane:buildSkycrane,vikram:buildVikram,slim:buildSLIM,europa:buildEuropa,io:buildIo,dragonfly:buildDragonfly,ceres:buildCeres};
+const KEY={viking1:'viking',curiosity:'skycrane',chandrayaan3:'vikram',slim:'slim',europa:'europa',io:'io',dragonfly:'dragonfly',ceres:'ceres'};
+window.__models={MODELS,KEY};
+
+const _sv=setVehicle;
+setVehicle=function(){
+  _sv();
+  const C=window.__camp;if(!C||C.screen!=='play'||!C.M)return;
+  const fn=MODELS[KEY[C.M[C.idx].id]];if(!fn)return;
+  if(shipGroup)scene.remove(shipGroup);
+  const b=fn();shipGroup=b.group;glowPivot=b.glow;shipGroup.add(glowPivot);scene.add(shipGroup);
+  V.pc=b.pc||PC_DEF;engLight.color.setRGB(V.pc.edge[0],V.pc.edge[1]*.9,V.pc.edge[2]*.9);
+};
+})();
+</script>
+<script>
+// PLANETFALL Kampagne: Feinabstimmung der Missionen (Länge, Tore, Treibstoff, Medaillen, Bezeichnungen).
+// Reine Missionsdaten. Das Endlosspiel und seine Mechanik bleiben unberührt.
+(function(){
+'use strict';
+const C=window.__camp;if(!C||!C.M)return;
+// k: Startdistanz zum Boden als Faktor (längerer Abstieg), g: Tore [Anteil der Starthöhe, Toleranz in m, Name], f: Treibstoff, tl: Zeitlimit
+const G4=[[.8,13,'TOR 1'],[.5,10,'TOR 2'],[.24,7,'TOR 3'],[.05,5,'ENDANFLUG-TOR']];
+const T={
+ luna9:{k:1.7,med:{fuel:[.52,.28]},g:G4,f:1.25,lab:'Luna 9',mass:'1,5 t'},
+ apollo11:{k:1.6,med:{fuel:[.46,.33]},g:[[.85,14,'TOR 1'],[.55,12,'HIGH GATE'],[.3,8,'TOR 3'],[.06,5,'LOW GATE']],f:1.18},
+ apollo12:{k:1.6,med:{fuel:[.42,.28]},g:[[.85,13,'TOR 1'],[.5,10,'HIGH GATE'],[.26,6,'TOR 3'],[.05,3.5,'LOW GATE']],f:1.18},
+ viking1:{k:1.4,med:{fuel:[.3,.12]},ca:2600,lab:'Viking-Lander',mass:'0,6 t'},
+ curiosity:{k:1.4,med:{fuel:[.3,.12]},ca:2600,lab:'Curiosity (Skycrane)',mass:'2,4 t'},
+ chandrayaan3:{k:1.6,med:{fuel:[.45,.25]},g:[[.8,14,'TOR 1'],[.5,10,'TOR 2'],[.26,7,'TOR 3'],[.05,4,'ENDANFLUG-TOR']],f:1.28,lab:'Vikram-Lander',mass:'1,7 t'},
+ slim:{k:1.6,med:{fuel:[.2,.08]},g:[[.8,12,'TOR 1'],[.5,8,'TOR 2'],[.25,6,'TOR 3'],[.05,3.5,'ENDANFLUG-TOR']],f:1.28,lab:'SLIM-Lander',mass:'0,7 t'},
+ odysseus:{k:1.6,med:{fuel:[.35,.15]},g:[[.6,10,'TOR 1'],[.3,7,'TOR 2'],[.05,4.5,'ENDANFLUG-TOR']],f:1.28,lab:'Odysseus (Nova-C)',mass:'1,9 t'},
+ artemis4:{k:1.35,med:{fuel:[.45,.28]},g:[[.8,14,'TOR 1'],[.5,12,'HIGH GATE'],[.25,8,'TOR 3'],[.05,5,'LOW GATE']],f:1.15},
+ marscrew:{k:1.35},
+ europa:{k:1.6,med:{fuel:[.32,.14]},g:G4,f:1.3,tl:250,lab:'Europa-Lander',mass:'1,5 t'},
+ io:{k:1.6,g:G4,f:1.3,tl:250,lab:'Io-Lander',mass:'1,2 t'},
+ dragonfly:{k:1.0,med:{fuel:[.4,.2]},ca:2800,lab:'Dragonfly (Rotorflieger)',mass:'0,45 t'},
+ ceres:{k:.55,med:{fuel:[.3,.12]},g:[[.7,11,'TOR 1'],[.35,8,'TOR 2'],[.05,4.5,'ENDANFLUG-TOR']],f:1.3,lab:'Bergbau-Lander',mass:'40 t'},
+};
+window.__tune=T;
+for(const m of C.M){
+  const t=T[m.id];delete m.medalTxt;if(!t)continue;
+  if(t.k&&t.k!==1&&m.start){const s0=m.start,k=t.k;m.start=function(pad,cx){s0(pad,cx);const a=pad.y-V.fh-ship.y;ship.y=pad.y-V.fh-a*k}}
+  if(t.g)m.gates=t.g;
+  if(t.med)m.medals=Object.assign({},m.medals,t.med);
+  if(t.f)m.fuel=Math.round(m.fuel*t.f);
+  if(t.tl)m.timeLimit=t.tl;
+  if(t.ca&&m.chute)m.chute.alt=t.ca;
+  if(t.lab)m.vehLabel=t.lab;
+  if(t.mass)m.vmass=t.mass;
+}
+// Sonnenstand je Mission nach den echten Landungen (Grad über dem Horizont): niedrige Sonne gibt lange, harte Schatten
+const EL={luna9:7,apollo11:11,apollo12:6,viking1:35,curiosity:45,chandrayaan3:6,slim:10,odysseus:4,artemis4:6,marscrew:40,europa:30,io:25,dragonfly:30,ceres:35};
+const _ab=applyBody;
+applyBody=function(){
+  _ab();
+  if(C.screen!=='play')return;
+  const e=EL[C.M[C.idx].id];if(!e)return;
+  SUN.el=e*Math.PI/180;const sx=(level%2)?-1:1;
+  SUNDIR.set(sx*Math.sin(SUN.az)*Math.cos(SUN.el),Math.sin(SUN.el),Math.cos(SUN.az)*Math.cos(SUN.el)).normalize();
+  sun.intensity=B.sunI*(1.45-.35*Math.sin(SUN.el));fill.intensity=B.fillI*(.18+.82*Math.min(1,Math.sin(SUN.el)*1.5));
+  hemi.intensity=B.hemi*(.3+.7*Math.min(1,Math.sin(SUN.el)*1.6));
+};
+// Datenblatt: Masse des echten Fahrzeugs statt des Physikmodells
+const _ds=drawScreens;
+drawScreens=function(now){
+  if(C.screen==='list'){
+    const m=C.M[C.sel],v=VEH[Math.floor((m.level-1)/8)%VEH.length],o=v.mass;
+    if(m.vmass)v.mass=m.vmass;
+    try{_ds(now)}finally{v.mass=o}
+  }else _ds(now);
+};
 })();
 </script>
 <script>
@@ -3379,6 +3689,8 @@ window.__camp=camp;window.__campBtn=drawKampBtn;
 (function(){
 'use strict';
 const MAXS=2.25;
+// schärfere Schatten: größere Schattenkarte, wo die Grafikkarte es hergibt
+try{if(!/Mobi|Android/i.test(navigator.userAgent)&&renderer.capabilities.maxTextureSize>=4096){sun.shadow.mapSize.set(3072,3072);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}catch(e){}
 let S=1;
 function target(){
   const r=document.getElementById('hud').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -3495,7 +3807,7 @@ window.__lbScroll=()=>({off,len:lb.length});
 // ---------- Startmenü: mehr Luft zwischen Liste, Start, Kampagne-Taste und Steuerung ----------
 (function(){
 'use strict';
-window.PF_VERSION='0.5.0';           // Major bleibt 0 bis zur Veröffentlichung; dann Minor = neue Funktion, Bugfix = Korrektur
+window.PF_VERSION='0.6.0';           // Major bleibt 0 bis zur Veröffentlichung; dann Minor = neue Funktion, Bugfix = Korrektur
 const MONO_='ui-monospace,Menlo,Consolas,monospace',_s=drawScreens;
 drawScreens=function(now){
   if(!menuMode||(window.__camp&&window.__camp.screen==='list')){_s(now);return}
