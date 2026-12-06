@@ -2181,6 +2181,39 @@ addEventListener('resize',refit);
 if(window.visualViewport)visualViewport.addEventListener('resize',refit);
 sizeHud();applyQ();
 window.__hires=()=>({S,qs,hud:[document.getElementById('hud').width,document.getElementById('hud').height],gl:[document.getElementById('gl').width,document.getElementById('gl').height]});
+// ---- Die Welt hört nicht mehr auf: grobes Fernrelief weit über den Spielbereich hinaus, dunklere Schatten ohne Atmosphäre ----
+let horizon=null;const _btm=buildTerrainMesh,_ab=applyBody;
+buildTerrainMesh=function(){
+  _btm();
+  if(horizon){scene.remove(horizon);horizon.geometry.dispose();horizon=null}
+  const x0=-9000,x1=WW+9000,z0=-12000,z1=3500,st=150,nx=Math.round((x1-x0)/st)+1,nz=Math.round((z1-z0)/st)+1;
+  const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),shA=new Float32Array(nx*nz).fill(1);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const x=x0+i*st,z=z0+j*st,k=j*nx+i,h=finalH(x,z),t=(.62+.55*vn(x/1100,z/1100+SEED))*(.9+.2*vn(x/300,z/300));
+    pos[k*3]=x;pos[k*3+1]=-h-14;pos[k*3+2]=z;col[k*3]=t;col[k*3+1]=t*.99;col[k*3+2]=t*.98;uv[k*2]=x/520;uv[k*2+1]=z/520;
+  }
+  const idx=new Uint32Array((nx-1)*(nz-1)*6);let q=0;
+  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setAttribute('aSh',new THREE.BufferAttribute(shA,1));
+  geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
+  horizon=new THREE.Mesh(geo,terrMat);horizon.frustumCulled=false;scene.add(horizon);
+};
+applyBody=function(){
+  _ab();
+  if(!B.sky){fill.intensity*=.5;hemi.intensity*=.55}     // ohne Luft sind Schatten fast schwarz
+};
+// ---- Rakete steht schon vor dem Start auf dem Feld (kein Auftauchen aus dem Nichts) ----
+{const _rs=reset,_ur=updRocket;
+ reset=function(){_rs();
+   const nb=window.__camp&&window.__camp.noBase;
+   if(!rocket&&!nb){spawnRocket();rocket.hold=rnd(22,70);rocket.x=clamp(cam.x+rnd(-520,520),200,WW-200);rocket.y=rocket.gy=gh(rocket.x,rocket.z);rocket.g.position.set(rocket.x,-rocket.y,rocket.z)}
+ };
+ updRocket=function(dt){
+   if(rocket&&rocket.hold>0){if(state==='flying'||state==='landed'||menuMode)rocket.hold-=dt;return}
+   if(!rocket){rkT-=dt;const nb=window.__camp&&window.__camp.noBase;if(rkT<0&&!nb&&(state==='flying'||state==='landed'||menuMode)){spawnRocket();rocket.hold=rnd(22,60);rkT=rnd(40,75)}return}
+   _ur(dt)};
+}
 })();
 </script>
 <script>
@@ -2239,6 +2272,7 @@ window.__lbScroll=()=>({off,len:lb.length});
 // ---------- Startmenü: mehr Luft zwischen Liste, Start, Kampagne-Taste und Steuerung ----------
 (function(){
 'use strict';
+window.PF_VERSION='0.5.0';           // Major bleibt 0 bis zur Veröffentlichung; dann Minor = neue Funktion, Bugfix = Korrektur
 const MONO_='ui-monospace,Menlo,Consolas,monospace',_s=drawScreens;
 drawScreens=function(now){
   if(!menuMode||(window.__camp&&window.__camp.screen==='list')){_s(now);return}
@@ -2271,6 +2305,7 @@ drawScreens=function(now){
   g.textAlign='right';g.font='13px '+MONO_;g.fillStyle=PAD.on?'#6dffa8':'#8da2c4';g.fillText(PAD.on?'◉ CONTROLLER VERBUNDEN':'◎ Controller: beliebige Taste drücken',W-24,H-50);
   if(AC&&AC.state!=='running'||!AC){g.textAlign='left';g.font='13px '+MONO_;g.fillStyle=blink?'#ffd37a':'rgba(255,211,122,.55)';g.fillText('♪ Taste oder Klick schaltet den Ton ein',296,H-50)}
   g.textAlign='right';g.fillStyle='#8fc2ff';g.font='14px '+MONO_;g.fillText(`DEMO  ·  ${B.name}  ·  ${V.name}`,W-24,H-24);
+  g.textAlign='right';g.font='bold 18px '+MONO_;g.fillStyle='#8fc2ff';g.shadowColor='#000';g.shadowBlur=8;g.fillText('VERSION '+window.PF_VERSION,W-24,44);
   g.restore();
   if(window.__campBtn)window.__campBtn(now);
 };
