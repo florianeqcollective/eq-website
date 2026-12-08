@@ -1,0 +1,23 @@
+name: tmp-w16
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w16.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          mkdir -p tools
+          echo 'H4sICGY1GGsCA2JyZWFkY3J1bWJfbGQucHkAlVRdb9MwFH3vr7iEBztbm2jwgqamoAkQIDQe9jgGcp2bxuDYwXZWEOK/c2+StTAQEpHauvH1Oed+HD98UA4xlFvjSnS30H9LrXePF1mWXek2oNkmuAioah2GbvvWxATyzdW7y9Xb5zkYBzU6eEXb8AlrDHCFJuES1HaHlpcJ1BCBd6LRbdqqQPEXwafPBIdudaluzU4l411BjAvT9T4kCATxKXq3hJ3128UFVCDalPp4Xpb7/b7ALyvtrUWdzC0WNZZiUWMDQ7Cyzc8XQE/ANASiAtNACxUBGFfj16JNnRWANiLtnUK7aHyAhjOJxIy1ZMaCv6Q4maLzGTKSDN+jk80S0GlfG7erxJCa1RORF1wjmR8CAxZx2Mog1lEH0ydI33qsMtX31ugx4dLW7085ywxMXWW2Xm11tilOnq7L6chGLEHQJy6hsWoXK8K8mhi6mQFV0C2TOHUL2qoYq4xQrj9sbk5GKG83kn7zdUmrCeuIQqVxPkE3pcfPXXpiL/6W4z5QS2XMD/Hau2TcgBNcwo5Tv74Z/3JhreHKEmND1VfWslRrJnmzLmtYV1fsgh96eZbPAo+a1P1cFdBcNlUmrz9kN6d5tqHFmhbrUjGUNUd9lKE6Ih1EFtQGdLWUaqZ9RLQ8Peogg57DOZ6Wf6Ece82Znd71jYQUMVEnJaFfeoczpL6fkDXuM72xVaaV847mw2b3cuTWTactOfC3GpslSHLKMNoRHdkqKOrSKHEJZ79Uko7eaf4unvFAinMQ7OnXFMyqex8Nzya9J1jhVMchhC4YjpYDEKPUhzJxhfVkpyb/MSusSSAR8HDg18Qcd+aNusVOFT7smO0g4fcLRsx0vH5hka4JxiDxP0b4pHZ8H/zLV3/aSpDX+WVRD10fpa15vOMQ8KOK2pjqpaIUcgoSR/eNbGQppBspFtoPLknabknrRuR8p5wd7B7J/71VGo8Ry1HpiDgfWfyPxX4CIB/d35gFAAA=' | base64 -d | gunzip > tools/breadcrumb_ld.py
+          python3 tools/breadcrumb_ld.py
+          python3 tools/breadcrumb_ld.py
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add -A tools *.html
+          git commit -m "Brotkrumen als strukturierte Daten (BreadcrumbList) fuer Google"
+          git push
