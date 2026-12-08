@@ -78,7 +78,7 @@ function externalUrls() {
     for (const m of s.matchAll(/https?:\/\/[A-Za-z0-9.-]+(?:\/[^\s"'<>)\\`]*)?/g)) {
       let u = m[0].replace(/[.,;]+$/, '');
       const after = s.slice(m.index + m[0].length, m.index + m[0].length + 2);
-      if (/^['"]\s*\+/.test(after) || /\+\s*$/.test(u)) continue; // zusammengesetzte Adresse, nur Anfang bekannt
+      if (after === '"]' || /^['"]\s*\+/.test(after) || /\+\s*$/.test(u)) continue; // CSS-Attributauswahl a[href^="..."] ist kein Link; // zusammengesetzte Adresse, nur Anfang bekannt
       let host; try { host = new URL(u).hostname; } catch (e) { continue; }
       if (/\/so\/$/.test(u)) continue; // Anfang der Kurzlink-Adresse in site.js, kein ganzer Link
       if (IGNORE_HOST.test(host) || host === 'www.eq-collective.de' || host === 'eq-collective.de') continue;
