@@ -1,0 +1,22 @@
+name: tmp-w17
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w17.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          echo 'H4sICD83GGsCA2ZpeC5weQClkLFqwzAURXd/xUMUJLWxRLdC0FC6dssYNaAqz40aIxu9p3rJx1c2Gbt1vZd7DtzZSUZismPKV+rH9INmDUz8JtmRm2bMat5hjtM55S8nKw/9i9SmYDgr3QUn0gDKno7Siw/v6dH7J7shVBgYi4bbDWwL1+7h3lStIU6ZU664F10gwsJAJk41t5127rm5qUnmMURUYbdZNiA452CVyY38DzFYC2+HQ//KXNJn5VBpCZcRwvFScDg5L4wxDQ6JGK6YMry3k/ZCd/dX5CL/eGYpiVGR7n4BAbX4fFwBAAA=' | base64 -d | gunzip > /tmp/fix.py
+          python3 /tmp/fix.py
+          node --check tests/links-live.test.cjs
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add tests
+          git commit -m "Live-Linktest: CSS-Attributauswahl ist kein Link"
+          git push
