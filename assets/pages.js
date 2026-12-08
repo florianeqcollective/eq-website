@@ -1216,5 +1216,55 @@ WP('anlass-nachfolge',function(d){
  while(w.firstChild)s.parentNode.insertBefore(w.firstChild,s);
 });
 /* NACHFOLGE_TEXT_END */
+/* WEBFB1_START: Website-Feedback von Franzi, 08.12.2026 */
+(function(){
+var L1=['Lösungen','loesungen.html'],ME=['Herausforderungen','themen.html'],UU=['Über uns','ueber-uns.html'],KK=['Kontakt','kontakt.html'],BL=['Blog','ressourcen.html'];
+var BC={'loesungen':['Lösungen',[]],'organisationen':['Für Organisationen',[L1]],'kibun':['Kibun',[L1]],'new-leadership':['New Leadership',[L1]],'selbstorganisation':['Wirksame Selbstorganisation',[L1]],'wertschaetzende-beziehungen':['Wertschätzende Beziehungen',[L1]],'zusammenarbeit-ki-zeitalter':['Zusammenarbeit im KI-Zeitalter',[L1]],'fokussiert-zum-ziel':['Fokussiert zum Ziel',[L1]],'ki-zeitalter':['KI im Team',[L1]],'future-skills':['Future Skills',[L1]],'themen':['Herausforderungen',[L1]],
+'anlass-nis2':['NIS-2',[L1,ME]],'anlass-nachfolge':['Nachfolge',[L1,ME]],'anlass-onboarding':['Onboarding',[L1,ME]],'anlass-iso9001':['ISO 9001',[L1,ME]],'anlass-fuehrungskraefte':['Führungskräfte-Training',[L1,ME]],'anlass-digitale-souveraenitaet':['Digitale Souveränität',[L1,ME]],
+'ueber-uns':['Über uns',[]],'florian':['Florian Schäffer',[UU]],'franziska':['Franziska Purr',[UU]],'michael':['Michael Bayer',[UU]],
+'kontakt':['Kontakt',[]],'discovery-call':['Discovery Call',[KK]],'coffee-call':['Coffee Call',[KK]],'coffee-call-franzi':['Coffee Call mit Franzi',[KK]],
+'teamcheck':['Teamcheck',[]],'newsletter':['Newsletter',[]],'blog-vorschau':['Blog',[]],'ressourcen':['Blog und Newsletter',[]],'aqal-modell':['AQAL-Modell',[BL]],'impressum':['Impressum',[]],'datenschutz':['Datenschutz',[]],'agb':['AGB',[]]};
+function bcNav(k){var m=BC[k];if(!m)return null;var n=document.createElement('nav');n.className='bc';n.setAttribute('aria-label','Brotkrumen');
+var li='<li><a href="index.html">Start</a></li>'+m[1].map(function(x){return '<li><a href="'+x[1]+'">'+x[0]+'</a></li>'}).join('')+'<li aria-current="page">'+m[0]+'</li>';
+n.innerHTML='<div class="wrap"><ol>'+li+'</ol></div>';return n}
+var NOCB=['coffee-call','coffee-call-franzi','kontakt','discovery-call','call','danke'];
+ALLP(function(d,k){
+ var b=bcNav(k);if(b)d.insertBefore(b,d.firstChild);
+ var cb=d.querySelector('.ctaband');
+ if(cb&&NOCB.indexOf(k)<0){var tx=cb.querySelector('.wrap > div:not(.faces):not(.ctas)');if(tx&&!tx.querySelector('.cwhat')){var p=document.createElement('p');p.className='cwhat';p.innerHTML='Lieber erst einmal reinhören? Der <a href="coffee-call.html">Coffee Call</a> dauert 15 Minuten, ohne Agenda.';tx.appendChild(p)}}
+ TXQ(d,'Typische Anlässe','Typische Herausforderungen');
+ TXQ(d,'Mit diesen Anlässen kommen','Mit diesen Herausforderungen kommen');
+ TXQ(d,'Alle Anlässe ansehen','Alle Herausforderungen ansehen');
+ TXQ(d,'Wenn ein konkreter Anlass ansteht','Wenn eine konkrete Herausforderung ansteht');
+ TXQ(d,'Euer Anlass fehlt?','Eure Herausforderung fehlt?');
+});
+WP('themen',function(d){var e=d.querySelector('.hero .kick');if(e&&/^Anlässe/.test(e.textContent.trim()))e.textContent='Herausforderungen'});
+WP('index',function(d){
+ MV(d,'Wenn Entscheidungen zu lange dauern','Drei Wege');
+ MV(d,'Was sich für euch auszahlt','Drei Wege');
+ T(d,'p.intro','Je nachdem, wo ihr ansetzen wollt','Technik verändert sich schnell, Zukunftskompetenzen bleiben. Deshalb bauen alle unsere Angebote auf Future Skills auf. Wo ihr ansetzt, entscheidet ihr. Die meisten starten mit einem Training für Führungskräfte oder für ein ganzes Team.');
+ T(d,'h2','Technik verändert sich schnell','Future Skills: die Basis aller unserer Angebote');
+ var fs=SE(d,'Future Skills: die Basis');
+ if(fs){[].forEach.call(fs.querySelectorAll('a'),function(a){if(/^Die Lösungen im Überblick/.test(a.textContent.trim())){var pp=a.parentNode;pp.removeChild(a);if(!pp.textContent.replace(/\s| /g,'')&&!pp.querySelector('a'))pp.parentNode.removeChild(pp)}})}
+ var nu=SE(d,'Was sich für euch auszahlt');if(nu){var as=nu.querySelector('p.aside');if(as)as.parentNode.removeChild(as)}
+ H(d,'p.aside','Oder ihr kommt','Oder es gibt einen konkreten Auslöser, zum Beispiel NIS-2, Nachfolge, Onboarding oder ISO 9001. <a class="lnk" href="themen.html">Alle Herausforderungen ansehen →</a>');
+ [].forEach.call(d.querySelectorAll('.cyc li a[href="kibun.html"], .steps li a[href="kibun.html"]'),function(a){a.parentNode.replaceChild(document.createTextNode(a.textContent),a)});
+ [].forEach.call(d.querySelectorAll('span.tag'),function(t){if(t.textContent.trim()==='Team'){var c=t.closest('.card');if(c)c.classList.add('feat');t.textContent='Team · Unser Schwerpunkt'}});
+ var ids=[['Wenn Entscheidungen zu lange dauern','herausforderung','Herausforderungen'],['Was sich für euch auszahlt','nutzen','Nutzen'],['Drei Wege','wege','Drei Wege'],['Future Skills: die Basis','future-skills','Future Skills'],['Unser Begleitungsansatz','ansatz','Ansatz'],['Wer wir sind','team','Team']],jl=[];
+ ids.forEach(function(x){var s=SE(d,x[0]);if(s){s.id=x[1];jl.push([x[1],x[2]])}});
+ var dk=d.querySelector('section.dark');if(dk){dk.id='teamcheck-start';jl.push(['teamcheck-start','Teamcheck'])}
+ var cb=d.querySelector('.ctaband');if(cb){cb.id='kontakt-start';jl.push(['kontakt-start','Kontakt'])}
+ var hero=d.querySelector('.hero');
+ if(hero&&jl.length){var n=document.createElement('nav');n.className='jump';n.setAttribute('aria-label','Auf dieser Seite');n.innerHTML='<div class="wrap">'+jl.map(function(x){return '<a href="#'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div>';hero.parentNode.insertBefore(n,hero.nextSibling)}
+});
+var LF={'new-leadership.html':['Selbstführung und Führung','Ca. 7 Wochen, 2 Tage Präsenz plus 2 × 90 Minuten remote. Bis 12 Führungskräfte einer Organisation.'],'selbstorganisation.html':['Rollen, Entscheidungen, Meetings','2,5 Tage plus Begleitung eurer Meetings. Das ganze Team mit Führungskraft.'],'wertschaetzende-beziehungen.html':['Feedback und Konflikte','Ca. 6 Wochen, 2 Tage Präsenz plus zwei begleitete People Meetings. Das ganze Team mit Führungskraft.']};
+WP('loesungen',function(d){
+ [].forEach.call(d.querySelectorAll('a.lbox'),function(a){var f=LF[a.getAttribute('href')];if(!f||a.querySelector('.lfacts'))return;
+  var h3=a.querySelector('h3');if(h3){var t=document.createElement('span');t.className='lthema';t.textContent=f[0];a.insertBefore(t,h3)}
+  var mo=a.querySelector('.more');var p=document.createElement('p');p.className='lfacts';p.textContent=f[1];if(mo)a.insertBefore(p,mo);else a.appendChild(p)});
+ [].forEach.call(d.querySelectorAll('a[href="coffee-call.html"]'),function(a){if(/^Coffee Call\s*$/.test(a.textContent))a.textContent='Coffee Call (15 Minuten, ohne Agenda)'});
+});
+})();
+/* WEBFB1_END */
 window.PAGES=P;
 })();
