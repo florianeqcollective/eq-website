@@ -1266,5 +1266,33 @@ WP('loesungen',function(d){
 });
 })();
 /* WEBFB1_END */
+/* WEBFB3_START: Abschnittsleiste auf den grossen Seiten */
+(function(){
+var K=['Sprechen wir','Kontakt'];
+var JM={
+'loesungen':[['Unsere Trainings','Trainings'],['Wo wir am besten helfen','Wo wir helfen'],['Wofür sich das','Nutzen'],['Für die ganze Organisation','Organisation'],['Future Skills, die kleinsten','Future Skills'],['Wenn eine konkrete','Herausforderungen'],['Wenn ein konkreter','Herausforderungen'],['Euer Weg mit uns','Euer Weg'],K],
+'new-leadership':[['Die Herausforderung','Herausforderung'],['Unsere Lösung','Lösung'],['Ziel und Ergebnis','Ergebnis'],['Format und Ablauf','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
+'selbstorganisation':[['Die Herausforderung','Herausforderung'],['Unsere Lösung','Lösung'],['Ziel und Ergebnis','Ergebnis'],['Format und Ablauf','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
+'wertschaetzende-beziehungen':[['Die Herausforderung','Herausforderung'],['Unsere Lösung','Lösung'],['Ziel und Ergebnis','Ergebnis'],['Format und Ablauf','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
+'fokussiert-zum-ziel':[['Vorher und nachher','Ausgangslage'],['Was ihr davon habt','Nutzen'],['Für wen das passt','Für wen'],['So läuft es ab','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
+'organisationen':[['Woran ihr merkt','Anzeichen'],['Der Weg','Der Weg'],['Was ihr danach','Ergebnis'],['Kibun: Stimmung','Kibun'],['Worauf wir die Begleitung','Grundlage'],['Häufige Fragen','Fragen'],K],
+'kibun':[['Was Kibun ist','Was ist Kibun'],['Wie wir Kibun nutzen','Nutzung'],['Wann Kibun passt','Wann es passt'],['Datenschutz','Datenschutz'],['Häufige Fragen','Fragen'],K],
+'ki-zeitalter':[['Die Technik ist im Blick','Ausgangslage'],['Wie KI Führung','Führung'],['Fragen, die uns','Fragen aus der Praxis'],['Unsere Antworten','Antworten'],['Future Skills','Future Skills'],K],
+'future-skills':[['Was sind Future Skills','Überblick'],['Drei Ebenen','Drei Ebenen'],['Auf der Ich-Ebene','Ich'],['Auf der Du-Ebene','Du'],['Auf der Wir-Ebene','Wir'],['So kommen Future Skills','Im Training'],['Hier findet ihr','Alle Skills'],['Häufige Fragen','Fragen'],K],
+'ueber-uns':[['Das Team','Team'],['Wofür wir stehen','Haltung'],['Unser Name und das Zebra','Name und Zebra'],['Wie wir arbeiten','Arbeitsweise'],K],
+'aqal-modell':[['Was das AQAL-Modell ist','Was ist AQAL'],['Die vier Quadranten','Quadranten'],['Ein bekanntes Beispiel','Beispiel'],['Und das','Das L'],['Wie wir das Modell','Einsatz'],['Weiterlesen','Weiterlesen'],['Wo drückt es','Kontakt']],
+'teamcheck':[['So läuft es ab','Ablauf'],['Euer Teamcheck','Teamcheck'],['Das Modell hinter','Modell'],['So könnte eure Rückmeldung','Rückmeldung'],['Lieber gleich','Gespräch']],
+'anlass-nachfolge':[['Worauf es','Worauf es ankommt'],['Woran ihr erkennt','Anzeichen'],['Warum das keine','Warum'],['Was wir mit euch','Vorgehen'],['Häufige Fragen','Fragen'],['Diese Lösungen','Lösungen'],['So steigen wir','Einstieg'],K]};
+function slug(t){return 'j-'+t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+Object.keys(JM).forEach(function(key){WP(key,function(d){
+ var hero=d.querySelector('.hero');if(!hero||d.querySelector('nav.jump'))return;
+ var jl=[],seen={};
+ JM[key].forEach(function(x){var h=Q(d,'section h2',x[0]),s=h?h.closest('section'):null;if(!s&&x===K)s=d.querySelector('.ctaband');if(!s||seen[s.id||s.className+x[1]])return;var id=slug(x[1]);if(d.querySelector('#'+id)&&d.querySelector('#'+id)!==s)return;s.id=id;seen[id]=1;jl.push([id,x[1]])});
+ if(jl.length<3)return;
+ var n=document.createElement('nav');n.className='jump';n.setAttribute('aria-label','Auf dieser Seite');
+ n.innerHTML='<div class="wrap">'+jl.map(function(x){return '<a href="#'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div>';
+ hero.parentNode.insertBefore(n,hero.nextSibling)})});
+})();
+/* WEBFB3_END */
 window.PAGES=P;
 })();
