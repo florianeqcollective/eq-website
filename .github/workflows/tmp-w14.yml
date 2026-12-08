@@ -1,0 +1,32 @@
+name: tmp-w14
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w14.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: patch
+        run: |
+          echo 'H4sIAAAAAAACA81U23LbNhB951cg6oxAmiR0jS+S6TppncmksdtOOpMHjdKBiKUIhQIYALTpofU3/Yb+QH+sgGTFii13+tY+kXuwe84udrGMZxmK4zk3iHao1mB0p6Rz0GSh0ewx4nHBoEbDjNLZ8YCQlB0O2FGGet3u4XDoxXH8lMULw3AP0/k5inv946PoCIX3XwtllUgNlwLpopr7JmgUmEoJhBcxDg0x8r28AfUD1eAHREFZ0BT8zl9/dOYRpoB3sT8d5qGfZwtIDfkMt9p/dxmQTKoLmub+Vsm3J0Hz8Rf3jb6CLGg8hK6pQjkomTDypQJ1+wEKyyWVj4mDcTDmmf/C/d7dPXER9JosqmWJg2BTxPiecVEkk2mkAUTSrMZejN5dTqz49GlqddCsU0h+9VmENWyuJu/jqJ50p0Gkk/z7nKSF1KCNv3XAwUhURbHOTbfbdZIkPwV6Tw2poTMq2H0Z+u7O5TTRhDP7a2lty67oEsJ60ptOt0W4hDhL1v1xB+vgJ9zf4ZCzoN1+5uBFkugtodNLOBuvxTmbJr3xoiBlpXPfmtFGfBWMvfD/clHbzK3hkm+3O58WcYcYx+0AW3dueXJSUgXCXEkG/+G1IWSV7FEBYm7y08GjaRQJk2m1tHmSVAE1cFGAs9YDbCsWD4OQ4PU8W8g+5VfGKD6rDPiYKk7jgs6gwBF+VWWIcdCg0Afgxr5JpyQIFwLU298u3yf4lPFrtGZNWjeKlq0zHNoEl7T8pqPbp39KUa4gS1r2Elw7Q+wCXIEhPu3QM7wKyEJy4WMcOMSyn+Gxx/ZsNm1uC7t+Ur2z2x6w++3GTqA7OOrb7ZbRND052bvddqK+2W87uNtww5fH0QCF7jN0+227FBBtsgLqkZACxgZqEzNIpaKu9g2YykKqke2QH8d1MM6kMPEN8HluRofd7sbW3NthHOXyGlTzKHAv+UwqBiredZ0HqwcqIkWzx+dzsPKQbX7qBi7aPgtnNDpVsijiJVVzLmIjy1HvZbesrf/5Ehin/pLW8Q1nJh+ddO1B0GzVGud87Hy/6hM3Fc2clqN+3+L/WnFwaL1XnYOPF6/fvO7/fnH140HHC+/t4UHHxn1KWou49Xy+z2X7z6EbYe9vJgVGa00HAAA=' | base64 -d | gunzip > /tmp/a.patch
+          git apply /tmp/a.patch
+          sed -i -E 's#(assets/(pages|site)\.js\?v=)[0-9a-z]+#\120261208z#g; s#(assets/styles\.css\?v=)[0-9a-z]+#\120261208z#g' *.html
+          node --check assets/pages.js
+          mkdir /tmp/rd && cd /tmp/rd && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd $GITHUB_WORKSPACE
+          (python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          echo 'Y29uc3Qge2Nocm9taXVtfT1yZXF1aXJlKCdwbGF5d3JpZ2h0JyksZnM9cmVxdWlyZSgnZnMnKTsKKGFzeW5jKCk9Pntjb25zdCBiPWF3YWl0IGNocm9taXVtLmxhdW5jaCgpO2NvbnN0IHA9YXdhaXQgYi5uZXdQYWdlKHt2aWV3cG9ydDp7d2lkdGg6MTQ0MCxoZWlnaHQ6OTAwfX0pOwphd2FpdCBwLnJvdXRlKC9eKD8haHR0cDpcL1wvbG9jYWxob3N0KS4qLyxyPT5yLmFib3J0KCkpOwpmb3IoY29uc3QgZiBvZiBmcy5yZWFkZGlyU3luYygnLicpLmZpbHRlcihmPT5mLmVuZHNXaXRoKCcuaHRtbCcpKSl7CiBsZXQgcz1mcy5yZWFkRmlsZVN5bmMoZiwndXRmOCcpO2lmKCEvPG1haW5bXHM+XS8udGVzdChzKXx8L2dvb2dsZTUzfGludGVyblwuaHRtbHw0MDQvLnRlc3QoZikpY29udGludWU7CiBhd2FpdCBwLmdvdG8oJ2h0dHA6Ly9sb2NhbGhvc3Q6ODc2NS8nK2YrJz9yPScrRGF0ZS5ub3coKSk7YXdhaXQgcC53YWl0Rm9yVGltZW91dCg5MDApOwogY29uc3QgaD1hd2FpdCBwLmV2YWx1YXRlKCgpPT5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdtYWluJyk/Lm91dGVySFRNTHx8JycpOwogcz1zLnJlcGxhY2UoLzxtYWluW1xzXFNdKj88XC9tYWluPi8sKCk9PmgpO2ZzLndyaXRlRmlsZVN5bmMoZixzKX0KYXdhaXQgYi5jbG9zZSgpfSkoKQo=' | base64 -d > /tmp/rd/render_all.cjs
+          NODE_PATH=/tmp/rd/node_modules node /tmp/rd/render_all.cjs
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add -A assets *.html
+          git commit -m "Lösungen: Sprungziel Herausforderungen in der Abschnittsleiste"
+          git push
