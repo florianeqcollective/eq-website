@@ -1,0 +1,20 @@
+name: tmp-w11
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w11.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          grep -l '<a href="themen.html">Anlässe</a></div>' *.html | xargs sed -i 's#<a href="themen.html">Anlässe</a></div>#<a href="themen.html">Herausforderungen</a><a href="future-skills.html">Future Skills</a></div>#'
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add -A
+          git commit -m "Fusszeile in den statischen Seiten: Herausforderungen und Future Skills"
+          git push
