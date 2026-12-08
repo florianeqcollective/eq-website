@@ -1,0 +1,45 @@
+name: tmp-w9
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w9.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          p='assets/intern/secKP.js'
+          s=open(p,encoding='utf-8').read()
+          def rep(a,b):
+              global s
+              assert s.count(a)==1,a[:60]
+              s=s.replace(a,b)
+          rep("var COL={besuch_A:'#1f6f6b',","var COL={lead:'#6fb7b2',q:'#14504d',besuch_A:'#1f6f6b',")
+          rep("var LBL={besuch_A:'Besuch A',","var LBL={lead:'Leads',q:'Q-Leads',besuch_A:'Besuch A',")
+          rep("x.teile?['besuch_A','besuch_B','speaker_A','speaker_B'].map(","x.teile?(x.teile.lead!=null?['lead','q']:['besuch_A','besuch_B','speaker_A','speaker_B']).map(")
+          rep("if(k.id==='besucher')h+=' <i style=","if(k.id==='leads'&&k.detL)h+=' <i style=\"background:'+COL.lead+'\"></i>Leads <i style=\"background:'+COL.q+'\"></i>Q-Leads';\nif(k.id==='besucher')h+=' <i style=")
+          rep("if(k.id==='leads'||k.id==='qualifiziert')return smallBars(k)","if(k.id==='leads'&&k.detL)return stack(k)+'<p class=\"kp-note\">Leads: '+esc((k.detL||[]).join(' · ')||'keine')+'</p><p class=\"kp-note\">Q-Leads: '+esc((k.detQ||[]).join(' · ')||'keine')+'</p>';if(k.id==='leads'||k.id==='qualifiziert')return smallBars(k)")
+          rep("if(k.id==='besucher')return tagePop(k,x);","if(k.id==='besucher')return tagePop(k,x);if(k.id==='leads'&&x.teile){return '<b>'+esc(mname(x.m))+': '+x.summe+' ('+x.teile.lead+' Leads, '+x.teile.q+' Q-Leads)</b><ul>'+(x.events||[]).map(function(e){return '<li>'+esc(e.titel+(e.art==='q'?' (Q-Lead)':' (Lead)'))+'</li>'}).join('')+'</ul>'}")
+          merge="""function mergeLeads(ks){var li=-1,qi=-1;ks.forEach(function(k,i){if(k.id==='leads')li=i;if(k.id==='qualifiziert')qi=i});if(li<0||qi<0)return ks;
+          var L=ks[li],Q=ks[qi],qm={};(Q.reihe||[]).forEach(function(x){qm[x.m]=x});
+          var re=(L.reihe||[]).map(function(x){var q=qm[x.m]||{},a=x.v||0,b=q.v||0;return{m:x.m,v:a+b,summe:a+b,teile:{lead:a,q:b},events:(x.events||[]).map(function(e){return{datum:e.datum||'',titel:e.titel,art:'lead'}}).concat((q.events||[]).map(function(e){return{datum:e.datum||'',titel:e.titel,art:'q'}}))}});
+          var zl=(L.ziel||0)+(Q.ziel||0),gl=(L.gelb||0)+(Q.gelb||0),w=(L.wert||0)+(Q.wert||0);
+          var M={id:'leads',name:'Leads und Q-Leads',rolle:L.rolle,verantwortlich:L.verantwortlich,quelle:'Wix Pipeline, Stufen Kontakt wurde zugewiesen, Beziehungsaufbau und Auftragsklärung',takt:L.takt,ziel:zl,gelb:gl,einheit:L.einheit,wert:w,ampel:w>=zl?'gruen':(w>=gl?'gelb':'rot'),reihe:re,detL:L.details||[],detQ:Q.details||[],hinweis:'Eine Karte zählt, solange sie in der Stufe liegt. In Lieferung zählt nicht.',regel:'Soll '+zl+' (gelb '+gl+'): Leads '+L.ziel+' ('+L.gelb+') plus Q-Leads '+Q.ziel+' ('+Q.gelb+'), aus dem Trichter zurückgerechnet.'};
+          var at=Math.min(li,qi),out=[];ks.forEach(function(k,i){if(i===at)out.push(M);else if(i!==li&&i!==qi)out.push(k)});return out}
+          function secKP(by){"""
+          rep("function secKP(by){",merge)
+          rep("KS={};ks.forEach(","ks=mergeLeads(ks);KS={};ks.forEach(")
+          open(p,'w',encoding='utf-8').write(s)
+          PYEOF
+          sed -i 's/secKP.js?v=20261208h/secKP.js?v=20261208i/' intern.html
+          node --check assets/intern/secKP.js
+          git config user.name eq-website-bot
+          git config user.email eq-website-bot@users.noreply.github.com
+          git add assets/intern/secKP.js intern.html
+          git commit -m "Cockpit KPI: Leads und Q-Leads in einer Kachel"
+          git push
