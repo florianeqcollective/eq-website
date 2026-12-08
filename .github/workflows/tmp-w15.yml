@@ -1,0 +1,32 @@
+name: tmp-w15
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w15.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: patch
+        run: |
+          echo 'H4sIAAAAAAACA+VWzVIjNxC++ykUX2SXZ4xhCYRgU4tZEjb8bcpQVMXlg2amx9ZaIxFJY1go3iRHniGn3PxiaWlmbIPZyi2pyp7cP59a/bVb3ZPwNCVhOOaWsA1mDFizccvGYNqfDYleW2pcJnBP4mTnXbKbtts7e9t7P+x9TzY7nZ3t7VoYhutRaq1W641I79+TcHNr612wS1rlL5pmTJP+Ue+RCgUml2OQ9MchPZv/WSrBcDQKqNJjJrlhlitZIH6a/6XJ5UtzMDzbrBHKpMC7Q3RsOeTFx0G45X3B+bELVvlZPEmVGIMHLZR1oJKRYjrhcuyQl0ttHcqN2ut0Nh3u4+CSeHkdleYw0UjPTDWD1ELJp7LNn9EWXmnG5du3JBz/PSYgNCqfAcaQqIJ1YT6ULjLwrvkzuubPdiUIFiiHCHSYS+NOzP9AhTilKHUqlOasqHEhkkE8wZxS0Ai5vvYgzeQDN1PmYZVCPuV6icl4PGEgHOK8EEmffVkGwUSmSlo29YmflmKRRMJNrDD/L2HMhCiIlRZy5CzB8PTUAWOFecECdeTVr0LCIu9XSJLhWyhIVIdqIbXAsngC8dShrxZKkZ+EOyPAWmTjmmepFe5IqHE4U9og7dwh+mgofRoM/m06LtrYObD4CVmLwX5nIsxUAgWzw18Pz8LzQg2G/TMH4dmti5Znvt8WSllCZkFiArl98PVbUcsLxpEP/HPfG572a61/kfR/x5KkuYzdxCBRfMFmjWnz0Q2hrNc/Gk5H+zxtfJc1NdhcSyJzIfadV/YSFecZSNuONeAtxwKc1qCSzWhzX7Zj9zQvWAY9GsUUDTj9Dq3VPMotNCjDlxQKFuGDCGhfKzvVLhwerfkZKHiPdgU/6DIy0ZD26n7wtic2E/WDgWXadjfYQXcDIbSVDTdH7YzdNioqjfvmY5nyyyi0dY/YFq0fOKmD0jLMU7P9WXHZoLTZcqeIzzHGN4zEenU3uOv+suKYO4LJyjaXEvTJ1fkZZpzwGfHMe/U7zW7rB10l8Izg7gSK3Q1E4Lmqnk/lGtjtFGvA/6Lp5lNjZQMEC15J87FGljSd5qp12hvSAXYCtqckdxxbcDFARmVBfznvPeIzXl0rQ3otDWgg1WzFmUeX8igY0hvlwhGWkQgM9hKZgEhdRpWn1Ats6paQweFGEuZiXWDflU6/nxIOBDfUA7zYVAh8oXp4jvXBqT3lQpjAH5wK4NLlgPgX7uJykJIgAHFKTrG8uLnoCS6D3KRKJ6AL0qvQBVJ/FXqc4y64gbEfiX4nLEzoP8XB2PrfVvSfuRM3AkMBDGtmJvzWF+ADBn5VzPXy+gvKUpXfNgiqJOf8jeN+dIvgWI8hQibu+kr0fJTOmPWQw0iwPEVAKazRfbtjmCEMhwpaDfOvjA4sz7KyvCfz5zzlY3CbsPCWQsXdgIiMXf0S+7b434G2breB68gEwggeOEyWL+EbKcTfOTugwkAMAAA=' | base64 -d | gunzip > /tmp/a.patch
+          git apply /tmp/a.patch
+          sed -i -E 's#(assets/(pages|site)\.js\?v=)[0-9a-z]+#\120261208zz#g; s#(assets/styles\.css\?v=)[0-9a-z]+#\120261208zz#g' *.html
+          node --check assets/pages.js
+          mkdir /tmp/rd && cd /tmp/rd && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd $GITHUB_WORKSPACE
+          (python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          echo 'Y29uc3Qge2Nocm9taXVtfT1yZXF1aXJlKCdwbGF5d3JpZ2h0JyksZnM9cmVxdWlyZSgnZnMnKTsKKGFzeW5jKCk9Pntjb25zdCBiPWF3YWl0IGNocm9taXVtLmxhdW5jaCgpO2NvbnN0IHA9YXdhaXQgYi5uZXdQYWdlKHt2aWV3cG9ydDp7d2lkdGg6MTQ0MCxoZWlnaHQ6OTAwfX0pOwphd2FpdCBwLnJvdXRlKC9eKD8haHR0cDpcL1wvbG9jYWxob3N0KS4qLyxyPT5yLmFib3J0KCkpOwpmb3IoY29uc3QgZiBvZiBmcy5yZWFkZGlyU3luYygnLicpLmZpbHRlcihmPT5mLmVuZHNXaXRoKCcuaHRtbCcpKSl7CiBsZXQgcz1mcy5yZWFkRmlsZVN5bmMoZiwndXRmOCcpO2lmKCEvPG1haW5bXHM+XS8udGVzdChzKXx8L2dvb2dsZTUzfGludGVyblwuaHRtbHw0MDQvLnRlc3QoZikpY29udGludWU7CiBhd2FpdCBwLmdvdG8oJ2h0dHA6Ly9sb2NhbGhvc3Q6ODc2NS8nK2YrJz9yPScrRGF0ZS5ub3coKSk7YXdhaXQgcC53YWl0Rm9yVGltZW91dCg5MDApOwogY29uc3QgaD1hd2FpdCBwLmV2YWx1YXRlKCgpPT5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdtYWluJyk/Lm91dGVySFRNTHx8JycpOwogcz1zLnJlcGxhY2UoLzxtYWluW1xzXFNdKj88XC9tYWluPi8sKCk9PmgpO2ZzLndyaXRlRmlsZVN5bmMoZixzKX0KYXdhaXQgYi5jbG9zZSgpfSkoKQo=' | base64 -d > /tmp/rd/render_all.cjs
+          NODE_PATH=/tmp/rd/node_modules node /tmp/rd/render_all.cjs
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add -A assets *.html
+          git commit -m "Lösungen: Herausforderungen aus der Leiste, Brotkrume Blog korrigiert"
+          git push
