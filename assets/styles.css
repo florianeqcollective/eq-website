@@ -458,3 +458,4 @@ nav.jump a{flex:none;text-decoration:none;color:var(--x);font-weight:600;font-si
 nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.jump a.on{border-color:var(--k)}
 .sec[id],.ctaband[id]{scroll-margin-top:150px}
 @media(max-width:900px){nav.jump{top:80px}nav.jump .wrap{gap:22px}.sec[id],.ctaband[id]{scroll-margin-top:136px}}/*WEBFB2_END*/
+/*WEBFB4*/[id^="j-"]{scroll-margin-top:150px}@media(max-width:900px){[id^="j-"]{scroll-margin-top:136px}}

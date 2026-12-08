@@ -1287,7 +1287,7 @@ function slug(t){return 'j-'+t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'
 Object.keys(JM).forEach(function(key){WP(key,function(d){
  var hero=d.querySelector('.hero');if(!hero||d.querySelector('nav.jump'))return;
  var jl=[],seen={};
- JM[key].forEach(function(x){var h=Q(d,'section h2',x[0]),s=h?h.closest('section'):null;if(!s&&x===K)s=d.querySelector('.ctaband');if(!s||seen[s.id||s.className+x[1]])return;var id=slug(x[1]);if(d.querySelector('#'+id)&&d.querySelector('#'+id)!==s)return;s.id=id;seen[id]=1;jl.push([id,x[1]])});
+ JM[key].forEach(function(x){var h=Q(d,'section h2',x[0]),s=h?h.closest('section'):null;if(!s&&x===K)s=d.querySelector('.ctaband');if(!s)return;if(s.id&&/^j-/.test(s.id)&&h)s=h.parentNode;var id=slug(x[1]);if(d.querySelector('#'+id)&&d.querySelector('#'+id)!==s)return;s.id=id;seen[id]=1;jl.push([id,x[1]])});
  if(jl.length<3)return;
  var n=document.createElement('nav');n.className='jump';n.setAttribute('aria-label','Auf dieser Seite');
  n.innerHTML='<div class="wrap">'+jl.map(function(x){return '<a href="#'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div>';
