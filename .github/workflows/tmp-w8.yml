@@ -1,0 +1,30 @@
+name: tmp-w8
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w8.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PYEOF'
+          p='assets/intern/secKP.js'
+          s=open(p,encoding='utf-8').read()
+          a="'Auftragseingang':'2026'"
+          b="'Auftragseingang':String((String(k.name||'').match(/20\\d\\d/)||[new Date().getFullYear()])[0])"
+          assert s.count(a)==1
+          s=s.replace(a,b)
+          open(p,'w',encoding='utf-8').write(s)
+          PYEOF
+          sed -i 's/secKP.js?v=20261208g/secKP.js?v=20261208h/' intern.html
+          node --check assets/intern/secKP.js
+          git config user.name eq-website-bot
+          git config user.email eq-website-bot@users.noreply.github.com
+          git add assets/intern/secKP.js intern.html
+          git commit -m "Cockpit KPI: Jahr in der Torte aus den Daten"
+          git push
