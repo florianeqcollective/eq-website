@@ -1,0 +1,32 @@
+name: tmp-w13
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w13.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: patch
+        run: |
+          echo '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' | base64 -d | gunzip > /tmp/a.patch
+          git apply /tmp/a.patch
+          sed -i -E 's#(assets/(pages|site)\.js\?v=)[0-9a-z]+#\120261208y#g; s#(assets/styles\.css\?v=)[0-9a-z]+#\120261208y#g' *.html
+          node --check assets/pages.js
+          mkdir /tmp/rd && cd /tmp/rd && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd $GITHUB_WORKSPACE
+          (python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          echo 'Y29uc3Qge2Nocm9taXVtfT1yZXF1aXJlKCdwbGF5d3JpZ2h0JyksZnM9cmVxdWlyZSgnZnMnKTsKKGFzeW5jKCk9Pntjb25zdCBiPWF3YWl0IGNocm9taXVtLmxhdW5jaCgpO2NvbnN0IHA9YXdhaXQgYi5uZXdQYWdlKHt2aWV3cG9ydDp7d2lkdGg6MTQ0MCxoZWlnaHQ6OTAwfX0pOwphd2FpdCBwLnJvdXRlKC9eKD8haHR0cDpcL1wvbG9jYWxob3N0KS4qLyxyPT5yLmFib3J0KCkpOwpmb3IoY29uc3QgZiBvZiBmcy5yZWFkZGlyU3luYygnLicpLmZpbHRlcihmPT5mLmVuZHNXaXRoKCcuaHRtbCcpKSl7CiBsZXQgcz1mcy5yZWFkRmlsZVN5bmMoZiwndXRmOCcpO2lmKCEvPG1haW5bXHM+XS8udGVzdChzKXx8L2dvb2dsZTUzfGludGVyblwuaHRtbHw0MDQvLnRlc3QoZikpY29udGludWU7CiBhd2FpdCBwLmdvdG8oJ2h0dHA6Ly9sb2NhbGhvc3Q6ODc2NS8nK2YrJz9yPScrRGF0ZS5ub3coKSk7YXdhaXQgcC53YWl0Rm9yVGltZW91dCg5MDApOwogY29uc3QgaD1hd2FpdCBwLmV2YWx1YXRlKCgpPT5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdtYWluJyk/Lm91dGVySFRNTHx8JycpOwogcz1zLnJlcGxhY2UoLzxtYWluW1xzXFNdKj88XC9tYWluPi8sKCk9PmgpO2ZzLndyaXRlRmlsZVN5bmMoZixzKX0KYXdhaXQgYi5jbG9zZSgpfSkoKQo=' | base64 -d > /tmp/rd/render_all.cjs
+          NODE_PATH=/tmp/rd/node_modules node /tmp/rd/render_all.cjs
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add -A assets *.html
+          git commit -m "Abschnittsleiste auf allen grossen Seiten"
+          git push
