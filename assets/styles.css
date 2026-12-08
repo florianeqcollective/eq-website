@@ -451,3 +451,10 @@ p,li,figcaption{text-wrap:pretty}
 .sec{padding:72px 0}.ctaband{padding:72px 0}
 @media(max-width:900px){.sec{padding:56px 0}.ctaband{padding:56px 0}}
 @media(min-width:901px) and (max-height:820px){.sec{padding:60px 0}.ctaband{padding:60px 0}}/*WEBFB1_END*/
+/*WEBFB2_START*/nav.jump{position:sticky;top:96px;z-index:40;background:#fff;border-top:0;border-bottom:1px solid var(--g)}
+nav.jump .wrap{display:flex;align-items:center;gap:28px;height:48px;padding-top:0;padding-bottom:0;overflow-x:auto;scrollbar-width:none;font-size:13px}
+nav.jump .wrap::-webkit-scrollbar{display:none}
+nav.jump a{flex:none;text-decoration:none;color:var(--x);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.09em;padding:6px 0;border-bottom:2px solid transparent;white-space:nowrap}
+nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.jump a.on{border-color:var(--k)}
+.sec[id],.ctaband[id]{scroll-margin-top:150px}
+@media(max-width:900px){nav.jump{top:80px}nav.jump .wrap{gap:22px}.sec[id],.ctaband[id]{scroll-margin-top:136px}}/*WEBFB2_END*/

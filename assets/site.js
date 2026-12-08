@@ -236,3 +236,9 @@ function start(){view()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.EQ_REISE={state:function(){return{aktiv:ok(),besucher:ok()?ls(VK):null}}};
 })();
+(function(){function go(){var j=document.querySelector('nav.jump');if(!j||!('IntersectionObserver' in window))return;var L=[].slice.call(j.querySelectorAll('a[href^="#"]')),M={};
+L.forEach(function(a){var s=document.getElementById(a.getAttribute('href').slice(1));if(s)M[s.id]=a});
+var vis={};function mark(){var ids=Object.keys(M),cur=null;ids.forEach(function(i){if(vis[i]&&!cur)cur=i});L.forEach(function(a){a.classList.toggle('on',cur&&M[cur]===a)});if(cur){var a=M[cur],w=a.parentNode;if(w.scrollWidth>w.clientWidth)w.scrollLeft+=a.getBoundingClientRect().left-w.getBoundingClientRect().left-20}}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id]=e.isIntersecting});mark()},{rootMargin:'-160px 0px -55% 0px'});
+Object.keys(M).forEach(function(i){io.observe(document.getElementById(i))})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,50)});else setTimeout(go,50)})();
