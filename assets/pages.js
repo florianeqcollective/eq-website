@@ -1223,7 +1223,7 @@ var BC={'loesungen':['Lösungen',[]],'organisationen':['Für Organisationen',[L1
 'anlass-nis2':['NIS-2',[L1,ME]],'anlass-nachfolge':['Nachfolge',[L1,ME]],'anlass-onboarding':['Onboarding',[L1,ME]],'anlass-iso9001':['ISO 9001',[L1,ME]],'anlass-fuehrungskraefte':['Führungskräfte-Training',[L1,ME]],'anlass-digitale-souveraenitaet':['Digitale Souveränität',[L1,ME]],
 'ueber-uns':['Über uns',[]],'florian':['Florian Schäffer',[UU]],'franziska':['Franziska Purr',[UU]],'michael':['Michael Bayer',[UU]],
 'kontakt':['Kontakt',[]],'discovery-call':['Discovery Call',[KK]],'coffee-call':['Coffee Call',[KK]],'coffee-call-franzi':['Coffee Call mit Franzi',[KK]],
-'teamcheck':['Teamcheck',[]],'newsletter':['Newsletter',[]],'blog-vorschau':['Blog',[]],'ressourcen':['Blog und Newsletter',[]],'aqal-modell':['AQAL-Modell',[BL]],'impressum':['Impressum',[]],'datenschutz':['Datenschutz',[]],'agb':['AGB',[]]};
+'teamcheck':['Teamcheck',[]],'newsletter':['Newsletter',[]],'blog-vorschau':['Blog',[]],'ressourcen':['Blog',[]],'aqal-modell':['AQAL-Modell',[BL]],'impressum':['Impressum',[]],'datenschutz':['Datenschutz',[]],'agb':['AGB',[]]};
 function bcNav(k){var m=BC[k];if(!m)return null;var n=document.createElement('nav');n.className='bc';n.setAttribute('aria-label','Brotkrumen');
 var li='<li><a href="index.html">Start</a></li>'+m[1].map(function(x){return '<li><a href="'+x[1]+'">'+x[0]+'</a></li>'}).join('')+'<li aria-current="page">'+m[0]+'</li>';
 n.innerHTML='<div class="wrap"><ol>'+li+'</ol></div>';return n}
@@ -1270,7 +1270,7 @@ WP('loesungen',function(d){
 (function(){
 var K=['Sprechen wir','Kontakt'];
 var JM={
-'loesungen':[['Unsere Trainings','Trainings'],['Wo wir am besten helfen','Wo wir helfen'],['Wofür sich das','Nutzen'],['Für die ganze Organisation','Organisation'],['Future Skills, die kleinsten','Future Skills'],['Wenn eine konkrete','Herausforderungen'],['Wenn ein konkreter','Herausforderungen'],['Euer Weg mit uns','Euer Weg'],K],
+'loesungen':[['Unsere Trainings','Trainings'],['Wo wir am besten helfen','Wo wir helfen'],['Wofür sich das','Nutzen'],['Für die ganze Organisation','Organisation'],['Future Skills, die kleinsten','Future Skills'],['Euer Weg mit uns','Euer Weg'],K],
 'new-leadership':[['Die Herausforderung','Herausforderung'],['Unsere Lösung','Lösung'],['Ziel und Ergebnis','Ergebnis'],['Format und Ablauf','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
 'selbstorganisation':[['Die Herausforderung','Herausforderung'],['Unsere Lösung','Lösung'],['Ziel und Ergebnis','Ergebnis'],['Format und Ablauf','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
 'wertschaetzende-beziehungen':[['Die Herausforderung','Herausforderung'],['Unsere Lösung','Lösung'],['Ziel und Ergebnis','Ergebnis'],['Format und Ablauf','Ablauf'],['Future Skills','Future Skills'],['Was andere sagen','Stimmen'],['Häufige Fragen','Fragen'],K],
