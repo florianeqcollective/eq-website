@@ -1,0 +1,35 @@
+name: tmp-w1
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-w1.yml
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/p.py <<'EOF_PY'
+          p='assets/intern.js'
+          s=open(p).read()
+          def rep(a,b):
+              global s
+              assert a in s, a[:60]
+              s=s.replace(a,b)
+          rep("return Promise.all([qx('KIDaten',filter,sort,limit),qx('kennzahlen',filter,sort,limit).catch(function(){return[]})]).then(function(p){var m={},o=[];p[0].forEach(function(d){m[d.dokId||d._id]=d});p[1].forEach(function(d){","return Promise.all([qx('KIDaten',filter,sort,limit),qx('kennzahlen',filter,sort,limit).catch(function(){return[]}),qx('KPIReihenfolge',filter,sort,limit).catch(function(){return[]})]).then(function(p){var m={},o=[];p[0].forEach(function(d){m[d.dokId||d._id]=d});p[1].concat(p[2]).forEach(function(d){")
+          rep("body=JSON.stringify({dataCollectionId:'KIDaten',dataItem:{id:'kpi-reihenfolge'","body=JSON.stringify({dataCollectionId:'KPIReihenfolge',dataItem:{id:'kpi-reihenfolge'")
+          rep("fetch(API+'/wix-data/v2/items/kpi-reihenfolge',{method:'PUT'","fetch(API+'/wix-data/v2/items/kpi-reihenfolge?dataCollectionId=KPIReihenfolge',{method:'PUT'")
+          open(p,'w').write(s)
+          h=open('intern.html').read()
+          assert 'intern.js?v=20261208a' in h
+          open('intern.html','w').write(h.replace('intern.js?v=20261208a','intern.js?v=20261208b'))
+          EOF_PY
+          python3 /tmp/p.py
+          node --check assets/intern.js
+          git config user.name eq-website-bot
+          git config user.email eq-website-bot@users.noreply.github.com
+          git add assets/intern.js intern.html
+          git commit -m "Cockpit: KPI-Reihenfolge in eigener Sammlung KPIReihenfolge"
+          git push
