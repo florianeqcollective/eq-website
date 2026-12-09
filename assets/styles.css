@@ -462,3 +462,13 @@ nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.j
 /*WEBFB5_START*/.sec.kband{padding:44px 0 36px}.sec.kband h2{font-size:clamp(1.2rem,2vw,1.5rem);margin-bottom:18px}
 .sec.kband .logos{mix-blend-mode:multiply}
 .sec.afterwege{padding-top:32px}/*WEBFB5_END*/
+
+/* Blog-Tabellen (Ricos TABLE) */
+.article .tbl{margin:30px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--g);border-radius:6px}
+.article table{width:100%;min-width:560px;border-collapse:collapse;font-size:.97rem;line-height:1.55}
+.article th,.article td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--g)}
+.article th+th,.article td+td{border-left:1px solid var(--g)}
+.article th{font-weight:700;background:rgba(0,0,0,.05)}
+.article tbody tr:last-child td{border-bottom:0}
+.article td p,.article th p{margin:0;font-size:inherit;line-height:inherit}
+.article td p+p,.article th p+p{margin-top:.5em}
