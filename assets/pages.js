@@ -1294,5 +1294,12 @@ Object.keys(JM).forEach(function(key){WP(key,function(d){
  hero.parentNode.insertBefore(n,hero.nextSibling)})});
 })();
 /* WEBFB3_END */
+/* WEBFB5_START: Kundenband direkt unter den Kopfbereich */
+WP('index',function(d){
+ MV(d,'Mit diesen Kunden und Partnern','Wenn Entscheidungen zu lange dauern');
+ var k=SE(d,'Mit diesen Kunden und Partnern');if(k)k.classList.add('kband');
+ var f=SE(d,'Future Skills: die Basis');if(f)f.classList.add('afterwege');
+});
+/* WEBFB5_END */
 window.PAGES=P;
 })();

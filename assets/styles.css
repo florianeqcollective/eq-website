@@ -459,3 +459,6 @@ nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.j
 .sec[id],.ctaband[id]{scroll-margin-top:150px}
 @media(max-width:900px){nav.jump{top:80px}nav.jump .wrap{gap:22px}.sec[id],.ctaband[id]{scroll-margin-top:136px}}/*WEBFB2_END*/
 /*WEBFB4*/[id^="j-"]{scroll-margin-top:150px}@media(max-width:900px){[id^="j-"]{scroll-margin-top:136px}}
+/*WEBFB5_START*/.sec.kband{padding:44px 0 36px}.sec.kband h2{font-size:clamp(1.2rem,2vw,1.5rem);margin-bottom:18px}
+.sec.kband .logos{mix-blend-mode:multiply}
+.sec.afterwege{padding-top:32px}/*WEBFB5_END*/
