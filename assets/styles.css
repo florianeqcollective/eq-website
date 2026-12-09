@@ -477,3 +477,7 @@ nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.j
 .article td,.article th{padding:10px 10px;overflow-wrap:anywhere;hyphens:auto}
 .article table{font-size:.92rem}
 @media (min-width:780px){.article table{min-width:0}}
+
+/* Blog-Tabellen: Silbentrennung statt Umbruch mitten im Wort */
+.article td,.article th{overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto;padding:10px 9px}
+.article table{font-size:.9rem}
