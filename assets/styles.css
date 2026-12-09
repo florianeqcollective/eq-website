@@ -472,3 +472,8 @@ nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.j
 .article tbody tr:last-child td{border-bottom:0}
 .article td p,.article th p{margin:0;font-size:inherit;line-height:inherit}
 .article td p+p,.article th p+p{margin-top:.5em}
+
+/* Blog-Tabellen: breite Tabellen passen in die Textspalte */
+.article td,.article th{padding:10px 10px;overflow-wrap:anywhere;hyphens:auto}
+.article table{font-size:.92rem}
+@media (min-width:780px){.article table{min-width:0}}
