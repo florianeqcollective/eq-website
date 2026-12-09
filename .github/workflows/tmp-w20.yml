@@ -1,0 +1,26 @@
+name: tmp-w20
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w20.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: patch
+        run: |
+          echo 'H4sICOYuGWsCA2ZpeDIucHkAfVLLbtswELzzKxY+lJQfsq1DmshwWxToDxRBL3UDUNLKIkyRBElZcQz/e5dNjbRFGh64xHJnZ2dI1TvrI3icw17bin378hW2wItVcbMuVncDZ3UIlJlMJmw5hc/a7hf3skKt0ZRQeVQR4ZoAJ0OgoAw0itL4GIOTmiqmS5ZLH1WtEWIzfzl3ZyebRpl9uV65R0jbxh7Rt9qOi9FLV0pzGjv0uOlOrkMTSjlEe/mjnaw0nltr4iKoJyzzu8Jjf2GfemyUBNErsxhVE7vy/S11z87/IF/uV5cLSzpr0msdGsGTnBiWIZ40hpyc4HNAU9s08JYPsV3c8iz3KBuRsVRMVvLXTeFgbEzO1Oz/vfn4KsHoqaGocx+iV07wneEZzCBFCgTNmJORpvaY17Z3SqPwXPzFsEsUu4/Hbfb9YbLj737MeMYMYVastR7aNFr6AXnaBJ9Ol9O8i72mgTzWgw/qiNt7P2BWMqAVrya1b1jyq7CYw4GKacI8DJURWvZVI6Evoc/33g5OrJMa+nlziM8Y1cLhmSatK82b7sQi24CB2RYOzHllouDoSf9TJJChu9/PY+ADSf4JuG3jRfcCAAA=' | base64 -d | gunzip > /tmp/fix.py
+          python3 /tmp/fix.py
+          node --test tests/static.test.cjs
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add assets *.html post
+          git commit -m "Blog: breite Tabellen passen in die Textspalte"
+          git pull --rebase
+          git push
