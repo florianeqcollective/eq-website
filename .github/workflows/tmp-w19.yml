@@ -1,0 +1,28 @@
+name: tmp-w19
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w19.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: patch
+        run: |
+          echo 'H4sICPYtGWsCA2ZpeC5weQCFVmFv2zYQ/a5fwXnISMWWLLtLuspRg3QJsGIdBgRBBizOBkqiJdYUKZB07NTJf99RsmzHSDMbMCXq7t2707ujeVUrbZFmA1QIlXq3V9coQXgcjU9H4+iDxZ73IxqFqKYFM+FXE6Obi09froLfpbJMgp/MmZaIpNyUTKMZZwK2/2bCLVQYJJRh6CI1lNlvDIENXRjfq10QagyzZthBY8/ArqqZJPUAMZmpnMsiwQs7C37BfqgZzYnvUZmVSoNlj8/ITZIk+PLz7efLq2vsa2YXQAaflfojnvQ8FwCSM2GmFtKS1tNHSYJGAwjfAjXP0FGO0dGhZQfQa8I0ieMegswRl8h4NhVAg2x5tAb++oFqpJcmycIZF5ZpMlvIzHIlifbXG446tI8123r9e/3nX/jZnwDUD+AaQvUKW24Tcsmg9tNz6FYvkx3owBZbXHxmIfc+0aFUOTNPT3f3fljReschbwmWCcm/a7Pa8XQmZDWAl8H8Zz/8qrgkGPt7hLaRcd8WfWILl5Ut8TlGJoPXmUx7mRLTHo7Br4+BXdnHZ8PGGu72QN22o//8GnrOH1Am4I0AHlR+2vt4ZmkqGCwlKANgoSoEincX3Q9c/BaueXZmU5U/gomrrRE8Y2R0kPLu1TQwgJBj/5BbgwJrG3cIlIDsVPb8RroGJFoLCuCtfgbIKaSPOjV10sZL/Jq+l5pbRqA5oOPGITL2UUBfZMb1HE3bjuIVutCWz5nw4IFrgl7PGx6jT0IVwdaKXPNMmbZTfXQ89EIKTplgKARG64rqgsv4XVSvUDRRD0zPhFoGq5gurJoES5bOuQ22+ybTSgigGlu1yMpJqjT0fDwCb6MEzxHIiQRB4W+eBJrmfGHi03r1vIvc1Gy95Lkt41EUHU0qLoP29uQUmHTOIBVBa8Pi7mIyU9IGhn9jcfjhvWbVBLiwoGS8KG08Ck9O9qOUg911vq5p7mocj8ZAdvQzRLFsZQMqeCFjwWZ2AkmCNRWbPavqjkiqrFXVK2m+CNd/GbEPQTf+Dv7/vNdNbss2lfdRNElpNi80zKA81kVKSTRw3zA6eeHnZAgyjaEbbJCVXORoF3fDO9p3yFG9x7JEdaeBaK+6XMJ05vZFeTd7B1j9A7R+hxdA/eLwhFXPnhNm1s3zbtTvNI3fmvDt1MUvVIu7uZt534d8s7OyUBureU3wVGIf+tKtsIBr03PvQnTLtIFhYIxlVc2EC0ebjvrt5o8vwSW1jMMN06VipeuzX2lWMjjNqIVMNYPTo6q5YERjsqFHzuPmfJvCAfdkgEZ70ZCeOtb+9Pwh8e/+6U3xT/d97HsSoCJvBifTzMV3p3Lofgg+Ph4eh6WtBCSpWbYArg8sudEL5sfNvLRdvWdvVLcxHA/QHIyBeGgWqSSCVmlOURWjKnT6q2E+Qmng3wAMsdaHz9A87sbyNsybFbdjf+sgUT9Bc6/WHM5XfFhouIX/BzYGMLkVgEQfoRL/AWBZMRuiCAAA' | base64 -d | gunzip > /tmp/fix.py
+          python3 /tmp/fix.py
+          node --check assets/pages.js
+          node --test tests/static.test.cjs
+          git diff --stat | tail -5
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add assets *.html post
+          git commit -m "Blog: Tabellen aus Wix als echte Tabellen darstellen (Renderer und Stil)"
+          git pull --rebase
+          git push
