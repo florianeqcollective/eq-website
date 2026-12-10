@@ -1,0 +1,28 @@
+name: tmp-w22
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-w22.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: patch
+        run: |
+          echo 'H4sICPBhGmsCA3NhbWVhcy5weQCVVt1u2zYUvtdTEAwwWrMsx27SJWqUNv1FsXTNkt4MblDQ0pHFmCI1ko6bBnmTAbvZY+wuL7ZD2o4TNGk7wDZIHvJ83/n5SIum1cYRA8mZ1SoROnp+cPIqZ7Vzrc36/fl8nsKfvUJLCYUT55CW0GfR++M3ud/YZRvaTLgSX7gTWrHo8O0nb7tzXgo1hVKotNBNH78tVxf9O057wem7g6OTuycnWk8khHMNb+3TQpT5zvbW5s7u7vbWL8PHg8Hu1vbuLouO8ktWSW0EVyzrsNeLITkp6ut/qgoMS9gHw4UCQ2aqJO8DZxs4W1BuLoqpDLse5C1UfwnQs0XNwXvtsziJCCGsMlx9EXbKA/hqQo5mxvs8shdFraWeCBXQl0yE+h7eylGv4UZAr0V3vZ1H248x7q3tG/BGeD7SQ79bDMlzfhGieSDO2yy+w2HpvDf2HneGCHoVlVCRcta0HR1n2DluZhTx3ZP6RdvRCSg7M/CJ20KI/DWXFuJogwhVwue0do2M6ly3oDpsvcTwUKEReJKzmat2WJwa4GUnjprcQGqBm6LuGLZnCyNaR9xFCznlbStFEcLry/Jj17Og+52Pl/RZoZWDz45mhK7iw7pBw1NsWJoQ+sy78OYjoyuwFn1weQLmXBRA05+fxnv9BdY+S+oEOZzEUZmHOKXmpe006cToWdsZxHGkYJ7fBr0XcwV5LyJaRUkzFE9CFW/8tle/kxc3EsENEiZc/raw3al0Qu72HPmJfKUA8mZ8jD5mRtLMKxfd6YmmWTlifsBOE4pEhQwrYeSXHEhoa60gLN/MvKmERXowimC8NffmSmOTYTlfcuf5DjeHW73NAX4odi3lZWkwAzS7XCdFW8flwdKQUOsMgFvNM/rr9b8txoENOkETv/4byBZua8OxF7r0PnYebQ6HuLh0f6gLLoW7QMuxxv6vQTRr6zFMAnf6/I/14guk7Yw/8fIVvQpUsQ99kaAMYa6nPsqp0nN7MNYzF4zrKRrxbEgCGJqNbsUJxnfpst7hEp12WRDBRhtsbNUB56PN01slu9nHrkilDZkm5ygqcpQKB43txAHS4skDzNdocRMn/lI9vULF1aOsSTFXxmHHnnaDgLFt4249alJQJa5mp9HXumTze7Q5N4jZqePoPh6Zv5ZIld/QfUKWgq8eVLk/UQelz8Y/JnOCbwGVZW+RM7qPkr2lWOZFW0k+sflCuh5A/x+Nfl2mCl+771SoSuiZHn8QTgbjAI1zbab2tTah15cSv0rWdTofDU+xQJ6fzb8Z+P1xs+7yLu6ydfzLfNaY3lbyAjpoqzHTmBnbXY8H8ROyLMy3y7yBDacdmMgub25uLTjbt2hPz+zDtzfHkDipDVQ5ncEYTG+mbOgKun/91zi8RXavz/f3+qU4X/3iDykkYuR0bnhLKrz6MNLIo+K/FYuvE8q0w+M8HyAlexMmT34UbrWLdRdC6TJKUBwTcDn9NJZcTSm+bTKnSvuI8STWe/8wPI9v1Y8yjqP70/WNbNs4+g9iud5QlQkAAA==' | base64 -d | gunzip > /tmp/sameas.py
+          python3 /tmp/sameas.py
+          sed -i -E 's#(assets/(pages|site)\.js\?v=)[0-9a-z]+#\120261210a#g; s#(assets/styles\.css\?v=)[0-9a-z]+#\120261210a#g' *.html
+          node --check assets/site.js
+          node --test tests/static.test.cjs
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          git add -A
+          git commit -m "Strukturdaten: Organisation mit sameAs, Personen, LinkedIn-Link im Fuss"
+          git pull --rebase
+          git push
