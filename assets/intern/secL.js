@@ -44,7 +44,7 @@ return CSS+bar+(c?'<div class="in-lfs">'+c+'</div>':'<p class="muted">Keine Lief
 function neu(by){var el=document.getElementById('s-l');if(!el)return;el.innerHTML=render(by);}
 function msg(t){var m=document.getElementById('lf-top');if(m){m.textContent=t||'';m.className=t?'lf-msg':'muted'}}
 function sende(aktion,eintrag){var a=token();if(!a)return Promise.reject(new Error('Die Anmeldung ist abgelaufen. Bitte die Seite neu laden und anmelden.'));
-return fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Authorization:a},body:JSON.stringify({aktion:aktion,eintrag:eintrag})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}},function(){return {s:r.status,j:null}})}).then(function(x){if(x.s===200&&x.j&&x.j.ok){var by={lieferungen:{daten:x.j.daten}};neu(by);return by}
+return fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Authorization:a},body:JSON.stringify({aktion:aktion,eintrag:eintrag,token:a})}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}},function(){return {s:r.status,j:null}})}).then(function(x){if(x.s===200&&x.j&&x.j.ok){var by={lieferungen:{daten:x.j.daten}};neu(by);return by}
 throw new Error((x.j&&x.j.fehler&&x.j.fehler.join(' '))||('Speichern nicht möglich (Fehler '+x.s+').'))},function(e){if(e&&e.message&&!/Failed to fetch|NetworkError|Load failed/i.test(e.message))throw e;throw new Error('Keine Verbindung zum Speichern. Bitte später noch einmal versuchen.')})}
 function ovBauen(){if(ov)return ov;var st=document.createElement('style');st.textContent=OVCSS;document.head.appendChild(st);
 ov=document.createElement('div');ov.id='in-lf-ov';ov.hidden=true;
