@@ -52,7 +52,7 @@ figure{margin:0}.foto{overflow:hidden}.foto img{width:100%;aspect-ratio:3/2;obje
 .logos span{padding:22px 14px;text-align:center;color:var(--gm);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--g)}.logos span:last-child{border-right:0}
 .logos span.lg img{max-height:50px;width:auto;max-width:100%;filter:grayscale(1);opacity:.85}
 /* Zitate */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:44px}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:48px 64px;margin-top:44px}
 .quote{margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column}
 .quote::before{content:"";display:block;width:44px;height:4px;background:var(--k);margin-bottom:22px}
 .quote p{font-size:1.12rem;font-weight:300;line-height:1.55;margin-bottom:22px;flex:1}
