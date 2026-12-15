@@ -52,7 +52,7 @@ figure{margin:0}.foto{overflow:hidden}.foto img{width:100%;aspect-ratio:3/2;obje
 .logos span{padding:22px 14px;text-align:center;color:var(--gm);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--g)}.logos span:last-child{border-right:0}
 .logos span.lg img{max-height:50px;width:auto;max-width:100%;filter:grayscale(1);opacity:.85}
 /* Zitate */
-.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:48px 64px;margin-top:44px}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:48px 64px;margin-top:44px;align-items:start}
 .quote{margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column}
 .quote::before{content:"";display:block;width:44px;height:4px;background:var(--k);margin-bottom:22px}
 .quote p{font-size:1.12rem;font-weight:300;line-height:1.55;margin-bottom:22px;flex:1}
@@ -481,3 +481,5 @@ nav.jump a:hover{color:var(--x);text-decoration:none;border-color:var(--g)}nav.j
 /* Blog-Tabellen: Silbentrennung statt Umbruch mitten im Wort */
 .article td,.article th{overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto;padding:10px 9px}
 .article table{font-size:.9rem}
+
+.quote p{flex:none}.quote p.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.quote p.clamp.open{display:block}.quote .qmore{align-self:flex-start;background:none;border:0;padding:0;margin:-8px 0 22px;font:inherit;font-weight:600;font-size:14px;color:var(--t);text-decoration:underline;text-underline-offset:3px;cursor:pointer}

@@ -242,3 +242,5 @@ var vis={};function mark(){var ids=Object.keys(M),cur=null;ids.forEach(function(
 var io=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id]=e.isIntersecting});mark()},{rootMargin:'-160px 0px -55% 0px'});
 Object.keys(M).forEach(function(i){io.observe(document.getElementById(i))})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,50)});else setTimeout(go,50)})();
+
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.qmore'):null;if(!b)return;var p=b.previousElementSibling,o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'weniger anzeigen':'weiterlesen …'});

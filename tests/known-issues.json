@@ -29,5 +29,13 @@
   "review": [
     "blog-vorschau.html:vorgerendert"
   ],
-  "_review": "blog-vorschau.html holt den Inhalt zur Laufzeit von Wix, der vorgerenderte main ist bewusst leer."
+  "_review": "blog-vorschau.html holt den Inhalt zur Laufzeit von Wix, der vorgerenderte main ist bewusst leer.",
+  "floskeln": [
+    "fokussiert-zum-ziel.html:Nicht nur aufgrund der Expertise, die das Team einbringt, sondern auch",
+    "index.html:Nicht nur aufgrund der Expertise, die das Team einbringt, sondern auch",
+    "new-leadership.html:Nicht nur aufgrund der Expertise, die das Team einbringt, sondern auch",
+    "selbstorganisation.html:Nicht nur aufgrund der Expertise, die das Team einbringt, sondern auch",
+    "wertschaetzende-beziehungen.html:Nicht nur aufgrund der Expertise, die das Team einbringt, sondern auch"
+  ],
+  "_floskeln": "Wörtliches Kundenzitat (Google-Rezension Anna Maria Kurz) wird bewusst 1:1 zitiert."
 }
