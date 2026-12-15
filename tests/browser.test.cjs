@@ -10,7 +10,7 @@ try { ({ chromium } = require('playwright')); } catch (e) { chromium = null; }
 const KNOWN = L.known();
 const known = (k, id) => (KNOWN[k] || []).includes(id);
 const PAGES = L.htmlFiles().filter((f) => !L.isRedirect(L.read(f)) && !['404.html', 'intern.html', 'fotos.html'].includes(f));
-const HIDDEN = ['anlass-digitale-souveraenitaet.html'];
+const HIDDEN = ['anlass-digitale-souveraenitaet.html', 'leadership-abend.html'];
 
 let srv, base, browser;
 test.before(async () => {

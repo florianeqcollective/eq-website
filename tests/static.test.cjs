@@ -298,7 +298,7 @@ test('Datenschutz: keine Fremd-Skripte im statischen HTML, Kalender erst nach Ei
 });
 
 test('Versteckte Seiten sind nicht in Sitemap und werden nicht verlinkt', () => {
-  const hidden = ['anlass-digitale-souveraenitaet.html', 'zusammenarbeit-ki-zeitalter.html'];
+  const hidden = ['anlass-digitale-souveraenitaet.html', 'zusammenarbeit-ki-zeitalter.html', 'leadership-abend.html'];
   const urls = L.sitemapUrls().join(' ');
   for (const h of hidden) assert.ok(!urls.includes(h), h + ' in Sitemap');
   assert.match(L.read('assets/site.js'), /anlass-digitale-souveraenitaet/);
