@@ -149,7 +149,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 if(/[?&]keepph=1/.test(location.search))return;
 var pg=(document.body&&document.body.getAttribute('data-page'))||'';
-if(pg==='zusammenarbeit-ki-zeitalter')return;
+if(pg==='zusammenarbeit-ki-zeitalter'||pg==='fuehrung-prozesse-ki-zeitalter')return;
 var TAILS=[
 [/Platzhalter: Beispielauswertung, die wir mit echten Rückmeldungen ersetzen\./,'Ein Beispiel dafür, wie eine Auswertung aussehen kann.'],
 [/Platzhalter: Dauer und Teilnehmende\./,'Dauer und Teilnehmende legen wir mit euch fest.'],
