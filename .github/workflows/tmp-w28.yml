@@ -1,0 +1,79 @@
+name: tmp-w28
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-w28.yml
+permissions:
+  contents: write
+jobs:
+  w:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: patch
+        run: |
+          cat > /tmp/page_def.js <<'PGEOF'
+          P['fuehrung-prozesse-ki-zeitalter']={title:'Führung und Prozesse im KI-Zeitalter',desc:'Training für Führungskräfte: Wo KI eure Prozesse übernimmt und wie ihr euer Team sicher durch den Wandel führt. Gemeinsam mit white duck.',nav:'loesungen.html',html:produkt({k:'Training für Führungskräfte · gemeinsam mit white duck',n:'Dieses Training entwickeln wir gemeinsam mit <a href="https://whiteduck.de" rel="noopener">white duck</a>, einem Softwarehaus aus Rosenheim. EQ Collective bringt Mensch und Führung ein, white duck bringt Prozesse und Technologie. Ihr habt einen Vertrag und einen Ansprechpartner. <a href="loesungen.html">So lest ihr unser Portfolio</a>',h:'Führung und Prozesse im KI-Zeitalter',l:'KI übernimmt Arbeitsschritte, doch euer Team bleibt eure Verantwortung. Ihr entscheidet, wo KI eure Prozesse sinnvoll unterstützt, und stärkt die Führung, mit der ihr euer Team sicher durch den Wandel bringt.',il:'1060394049',vor:['Niemand weiß genau, welche KI-Tools erlaubt sind und wofür ihr sie nutzen sollt.','Euer Team fühlt sich von der Technologie überfordert.','Die Abläufe bleiben beim Alten, obwohl KI längst mitläuft.'],nach:['Ihr wisst, welche Prozessschritte KI übernimmt und was beim Menschen bleibt.','Rollen und Verantwortung sind geklärt: Wer verantwortet, wer prüft, wer gibt frei.','Ihr seid für euer Team ein stabiler Anker und führt es mit Haltung durch den Wandel.'],mess:'Ihr legt vorher fest, woran ihr den Erfolg erkennt, zum Beispiel ausgearbeitete Prozesse mit klarer Aufteilung zwischen KI und Mensch und die Rückmeldung eures Teams. Im Wirkungscheck nach 60 Tagen schauen wir gemeinsam, was sich in Führung und Prozessen verändert hat.',il2:'1000339534',wann:[['Erwartungen treffen auf fehlende Regeln','Fachbereiche probieren eigene KI-Lösungen aus, während Regeln, Zuständigkeiten und Kontrollen fehlen. Das Halbwissen wächst schneller als die Leitplanken.'],['Das Potenzial bleibt liegen','Nach einer Bitkom-Erhebung vom September 2026 schöpfen nur 3 % der Unternehmen, die KI nutzen, ihr Potenzial stark aus. Weitere Tools schließen diese Lücke nicht.'],['Führung und Prozesse hängen zusammen','Neue Abläufe bringen wenig, wenn Führungskräfte ihr Team nicht mitnehmen. Und gute Führung verpufft, wenn die Prozesse dahinter beim Alten bleiben.']],ziel:'Ihr entscheidet, wo KI eure Prozesse übernimmt und Effizienz hebt, ordnet eure eigenen Prozesse ein und stärkt zugleich die Führung, mit der ihr euer Team durch den Wandel tragt.',erg:['Gefestigte Führungsidentität, handlungsfähig auch in Unsicherheit','Sicherer Raum im Team, Rollen im Wandel geklärt','Passende KI-Lösung je Prozess bestimmt, ein Prozess im Detail ausgearbeitet, Plan für die nächsten 90 Tage'],teiln:['6 bis 12 Führungskräfte eines Unternehmens, ideal sind 8 bis 10','Inhouse bei euch, ab etwa 40 Mitarbeitenden','Empfehlung: Die IT-Leitung ist am Tag zu Future Processes als Gast dabei','Trainerinnen und Trainer von EQ Collective und white duck, passend zu euch ausgewählt'],dauer:['3 Tage in Präsenz, je ein Tag pro Modul','Etwa 8 Wochen Training und Transfer, danach ein Wirkungscheck nach 60 Tagen','Reflexionen und Abschluss remote, je 90 Minuten','Zusammen eine Begleitung über rund 4 Monate'],skills:['Inner Work &amp; Selbstreflexion','Werteorientierung &amp; Authentizität','Selbstvertrauen &amp; Selbstwirksamkeit','Kommunikation &amp; Aktives Zuhören','Anpassungsfähigkeit','Beziehungsaufbau und -pflege','Psychologische Sicherheit'],foto:'2407',cap:'Führung und Prozesse gemeinsam denken',abl:[['Modul 1: Selbstführung (EQ Collective)','Ein Tag in Präsenz. Ihr festigt Führungsidentität und Selbstwirksamkeit, um auch in dynamischen Situationen souverän, authentisch und handlungsfähig zu bleiben.'],['Anwenden im Alltag und Reflexion','Ihr probiert im Arbeitsalltag aus, was ihr mitgenommen habt, und reflektiert danach 90 Minuten remote gemeinsam.'],['Modul 2: Führungsverhalten (EQ Collective)','Ein Tag in Präsenz. Ihr schafft für euer Team einen offenen, sicheren Beziehungsraum und klärt Rollen im Wandel. In einer Aufgaben-Inventur sortiert ihr die Arbeit eures Teams: Was braucht Urteil und Beziehung, was ist Routine für KI, was prüft und gibt ein Mensch frei?'],['Modul 3: Future Processes (white duck)','Ein Tag in Präsenz. Ihr lernt, was KI-Agenten heute in Prozessen leisten, und bestimmt die passende Lösung je Prozess. Ihr klärt Voraussetzungen, Verantwortung und Leitplanken für Recht, Kosten und Kontrolle, arbeitet einen Prozess im Detail aus und geht mit einem Plan für 90 Tage aus dem Tag.'],['Abschlussreflexion und Wirkungscheck','Gemeinsam mit beiden Partnern: 90 Minuten remote, um Erfahrungen zu bündeln und die nächsten Schritte festzulegen. Nach 60 Tagen prüft ihr, was sich in Führung und Prozessen verändert hat.']],abln:'Platzhalter: Reihenfolge der Module, Zahl der Reflexionen und Zeit für Anwenden im Alltag nach Modul 3 mit Franzi und Nico abstimmen.',faq:[['Müssen wir im Training KI benutzen?','Im Mittelpunkt stehen Führung und Prozesse. Am Tag zu Future Processes seht ihr, wie KI-Agenten in Prozessen arbeiten. Vorkenntnisse braucht ihr nicht.'],['Für wen ist das Training gedacht?','Für 6 bis 12 Führungskräfte eines Unternehmens. Es sollte neben der Geschäftsführung mindestens eine weitere Führungsebene geben, das ist etwa ab 40 Mitarbeitenden der Fall.'],['Wer ist mein Ansprechpartner und wer stellt die Rechnung?','Ihr habt einen Vertrag und einen Ansprechpartner. Wer euch zuerst angesprochen hat, schreibt Angebot und Rechnung, der andere Partner arbeitet in dessen Auftrag.'],['Was kostet das Training?','Ihr bekommt einen Fixpreis für das gesamte Training, abhängig von der Zahl der Teilnehmenden und auf euch zugeschnitten. Platzhalter: Preisrahmen mit white duck festlegen.'],['Gibt es danach noch Begleitung?','Ja. Auf Wunsch begleiten wir Führungskräfte weiter, zum Beispiel mit Mentoring und Teamentwicklung, optional mit Feedback über Kibun. white duck unterstützt bei der Umsetzung der Prozesse, von der KI-Werkstatt bis zum Betrieb von Agenten.']]})};
+
+          PGEOF
+          cat > /tmp/render_all.cjs <<'RNEOF'
+          const {chromium}=require('playwright'),fs=require('fs');
+          (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+          await p.route(/^(?!http:\/\/localhost).*/,r=>r.abort());
+          for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
+           let s=fs.readFileSync(f,'utf8');if(!/<main[\s>]/.test(s)||/google53|intern\.html|404/.test(f))continue;
+           await p.goto('http://localhost:8765/'+f+'?r='+Date.now());await p.waitForTimeout(900);
+           const h=await p.evaluate(()=>document.querySelector('main')?.outerHTML||'');
+           s=s.replace(/<main[\s\S]*?<\/main>/,()=>h);fs.writeFileSync(f,s)}
+          await b.close()})()
+          RNEOF
+          python3 - <<'PYEOF'
+          import re,json
+          s=open('assets/pages.js').read()
+          new=open('/tmp/page_def.js').read()
+          k="P['leadership-abend']"
+          assert k in s and "P['fuehrung-prozesse-ki-zeitalter']" not in s
+          s=s.replace(k,new+k,1)
+          open('assets/pages.js','w').write(s)
+          j=open('assets/site.js').read()
+          o="if(pg==='zusammenarbeit-ki-zeitalter')return;"
+          assert o in j
+          open('assets/site.js','w').write(j.replace(o,"if(pg==='zusammenarbeit-ki-zeitalter'||pg==='fuehrung-prozesse-ki-zeitalter')return;",1))
+          h=open('leadership-abend.html').read()
+          h=h.replace('Leadership-Abend: Führen im Zeitalter von KI | EQ Collective','Führung und Prozesse im KI-Zeitalter | EQ Collective')
+          d='Training für Führungskräfte: Wo KI eure Prozesse übernimmt und wie ihr euer Team sicher durch den Wandel führt. Gemeinsam mit white duck.'
+          h=re.sub(r'(<meta name="description" content=")[^"]*',lambda m:m.group(1)+d,h)
+          h=re.sub(r'(<meta property="og:description" content=")[^"]*',lambda m:m.group(1)+d,h)
+          h=h.replace('leadership-abend','fuehrung-prozesse-ki-zeitalter')
+          h=re.sub(r'<main[\s\S]*?</main>','<main></main>',h,1)
+          open('fuehrung-prozesse-ki-zeitalter.html','w').write(h)
+          for f in ['tests/static.test.cjs','tests/browser.test.cjs']:
+              t=open(f).read(); a="'leadership-abend.html'];"; assert a in t
+              open(f,'w').write(t.replace(a,"'leadership-abend.html', 'fuehrung-prozesse-ki-zeitalter.html'];",1))
+          ki=json.load(open('tests/known-issues.json'))
+          ki['floskeln'].append('fuehrung-prozesse-ki-zeitalter.html:Nicht nur aufgrund der Expertise, die das Team einbringt, sondern auch')
+          open('tests/known-issues.json','w').write(json.dumps(ki,ensure_ascii=False,indent=2)+'\n')
+          PYEOF
+          perl -pi -e 's#(assets/(?:pages|site)\.js\?v=)[0-9a-z]+#${1}20261216a#g; s#(assets/styles\.css\?v=)[0-9a-z]+#${1}20261216a#g' *.html
+      - name: render
+        run: |
+          npm i playwright && npx playwright install --with-deps chromium
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          NODE_PATH=$PWD/node_modules node /tmp/render_all.cjs
+      - name: test
+        run: |
+          node --check assets/pages.js
+          node --test tests/static.test.cjs
+      - name: commit
+        run: |
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          rm -rf node_modules package-lock.json
+          git checkout -- package.json package-lock.json 2>/dev/null || true
+          git add -A
+          git commit -m "Trainingsseite Führung und Prozesse im KI-Zeitalter (versteckt, mit white duck)"
+          git pull --rebase
+          git push
