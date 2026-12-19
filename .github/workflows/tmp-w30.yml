@@ -1,0 +1,55 @@
+name: tmp-w30
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-w30.yml
+permissions:
+  contents: write
+jobs:
+  w:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: patch
+        run: |
+          cat > /tmp/render_all.cjs <<'RNEOF'
+          const {chromium}=require('playwright'),fs=require('fs');
+          (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+          await p.route(/^(?!http:\/\/localhost).*/,r=>r.abort());
+          for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
+           let s=fs.readFileSync(f,'utf8');if(!/<main[\s>]/.test(s)||/google53|intern\.html|404/.test(f))continue;
+           await p.goto('http://localhost:8765/'+f+'?r='+Date.now());await p.waitForTimeout(900);
+           const h=await p.evaluate(()=>document.querySelector('main')?.outerHTML||'');
+           s=s.replace(/<main[\s\S]*?<\/main>/,()=>h);fs.writeFileSync(f,s)}
+          await b.close()})()
+          RNEOF
+          python3 - <<'PYEOF'
+          p=open('assets/pages.js').read()
+          k="['Was kostet das Training?'"
+          assert p.count(k)==1
+          n="['Was verlangt die KI-Verordnung von uns, und wie passt das Training dazu?','Seit Februar 2025 gilt Artikel 4: Unternehmen, die KI einsetzen, müssen Maßnahmen ergreifen, um die KI-Kompetenz ihrer Beschäftigten zu fördern. Seit dem Digital Omnibus vom Juli 2026 müssen sie dafür kein bestimmtes Kompetenzniveau je Person nachweisen. Die Pflicht bleibt aber bestehen, und ihr solltet belegen können, was ihr tut. Ein Training für Führungskräfte ist eine passende Maßnahme und lässt sich dokumentieren. Es ersetzt keine Rechtsberatung.'],['Welche Fristen gelten gerade?','Die Transparenzpflichten gelten seit dem 2. August 2026. Die maschinenlesbare Kennzeichnung KI-erzeugter Inhalte greift für Bestandssysteme ab dem 2. Dezember 2026. Die Pflichten für Hochrisiko-KI hat die Verordnung (EU) 2026/1744 verschoben: auf den 2. Dezember 2027 für eigenständige Systeme nach Anhang III, etwa in der Personalauswahl oder Kreditvergabe, und auf den 2. August 2028 für KI in regulierten Produkten. Aufsicht in Deutschland ist die Bundesnetzagentur. Stand Dezember 2026. Platzhalter: rechtliche Aussagen vor dem Livegang prüfen.'],"
+          open('assets/pages.js','w').write(p.replace(k,n+k,1))
+          PYEOF
+          sed -i 's/v=20261216b/v=20261217a/g' *.html
+      - name: render
+        run: |
+          npm i playwright && npx playwright install --with-deps chromium
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          NODE_PATH=$PWD/node_modules node /tmp/render_all.cjs
+      - name: test
+        run: |
+          node --check assets/pages.js
+          node --test tests/static.test.cjs
+      - name: commit
+        run: |
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          rm -rf node_modules package-lock.json
+          git checkout -- package.json package-lock.json 2>/dev/null || true
+          git add -A
+          git commit -m "Trainingsseite: EU-KI-Verordnung (Art. 4, Fristen) als FAQ ergänzt"
+          git pull --rebase
+          git push
