@@ -1,0 +1,69 @@
+name: tmp-w33
+on:
+  push:
+    paths:
+      - .github/workflows/tmp-w33.yml
+permissions:
+  contents: write
+jobs:
+  w:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: patch
+        run: |
+          cat > /tmp/render_all.cjs <<'RNEOF'
+          const {chromium}=require('playwright'),fs=require('fs');
+          (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+          await p.route(/^(?!http:\/\/localhost).*/,r=>r.abort());
+          for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
+           let s=fs.readFileSync(f,'utf8');if(!/<main[\s>]/.test(s)||/google53|intern\.html|404/.test(f))continue;
+           await p.goto('http://localhost:8765/'+f+'?r='+Date.now());await p.waitForTimeout(900);
+           const h=await p.evaluate(()=>document.querySelector('main')?.outerHTML||'');
+           s=s.replace(/<main[\s\S]*?<\/main>/,()=>h);fs.writeFileSync(f,s)}
+          await b.close()})()
+          RNEOF
+          python3 - <<'PYEOF'
+          p=open('assets/pages.js').read()
+          lines=p.split('\n')
+          n=0
+          for k,l in enumerate(lines):
+              if 'w.innerHTML=QUAD()' in l or l.startswith('var QUAD'):
+                  continue
+              c=l.count("'+QUAD()+'")
+              if c:
+                  lines[k]=l.replace("'+QUAD()+'","'+QUADAX()+'");n+=c
+          assert n==4,n
+          p='\n'.join(lines)
+          a="    T(m,'p.note','Oben das Individuelle','Das Modell dahinter ist das Vier-Quadranten-Modell von Ken Wilber.');\n"
+          assert p.count(a)==1
+          p=p.replace(a,'')
+          b=""" var p=[].filter.call(d.querySelectorAll('p.note'),function(x){return x.textContent.indexOf('Vier-Quadranten-Modell von Ken Wilber')>-1})[0];
+           if(!p){miss('teamcheck aqal');return}"""
+          assert p.count(b)==1
+          p=p.replace(b," var p=d.querySelector('.qax');\n if(!p){miss('teamcheck aqal');return}")
+          open('assets/pages.js','w').write(p)
+          PYEOF
+          sed -i 's/v=20261221b/v=20261222a/g' *.html
+      - name: render
+        run: |
+          npm i playwright && npx playwright install --with-deps chromium
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          NODE_PATH=$PWD/node_modules node /tmp/render_all.cjs
+      - name: test
+        run: |
+          node --check assets/pages.js
+          node --test tests/static.test.cjs
+      - name: commit
+        run: |
+          git config user.name eq-website-bot
+          git config user.email bot@eq-collective.de
+          rm -rf node_modules package-lock.json
+          git checkout -- package.json package-lock.json 2>/dev/null || true
+          git add -A
+          git commit -m "Teamcheck und Discovery Call: Quadrantenbild mit Achsen"
+          git pull --rebase
+          git push
